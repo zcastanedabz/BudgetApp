@@ -14,6 +14,7 @@
     --border: #2A3141;
     --teal: #00C896;
     --teal-dim: rgba(0,200,150,0.12);
+    --blue: #4F9EFF;
     --red: #FF4F4F;
     --red-dim: rgba(255,79,79,0.12);
     --amber: #FFB020;
@@ -32,7 +33,9 @@
   #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
   #header { padding: calc(var(--safe-top) + 12px) 20px 12px; background: var(--bg); border-bottom: 1px solid var(--border); flex-shrink: 0; }
   #header h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
-  #header .subtitle { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .month-nav { display: flex; align-items: center; gap: 2px; margin-top: 2px; margin-left: -8px; font-size: 13px; color: var(--text2); }
+  .month-btn { background: none; border: none; color: var(--teal); font-size: 20px; line-height: 1; padding: 0 8px; cursor: pointer; font-family: inherit; }
+  .month-btn:disabled { color: var(--text3); cursor: default; }
   #content { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px); }
   #tabs { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--tab-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: rgba(13,17,23,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; z-index: 100; }
   .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; color: var(--text3); transition: color 0.15s; padding-top: 8px; }
@@ -47,6 +50,7 @@
   .card-header { padding: 14px 16px 10px; display: flex; justify-content: space-between; align-items: center; }
   .card-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
   .card-action { font-size: 13px; color: var(--teal); font-weight: 500; cursor: pointer; padding: 4px 8px; }
+  .card > .cat-row:first-child, .card > .tx-row:first-child, .card > .settings-row:first-child { border-top: none; }
 
   /* Dashboard ring */
   .ring-wrap { display: flex; flex-direction: column; align-items: center; padding: 20px 16px 16px; }
@@ -60,6 +64,31 @@
   .ring-stat { background: var(--surface); padding: 12px 8px; text-align: center; }
   .ring-stat .val { font-size: 16px; font-weight: 600; }
   .ring-stat .lbl { font-size: 10px; color: var(--text2); margin-top: 2px; }
+  .pace-line { border-top: 1px solid var(--border); padding: 12px 16px 14px; text-align: center; font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .pace-big { font-size: 14px; color: var(--text); margin-top: 2px; }
+  .pace-big b { font-size: 17px; color: var(--teal); }
+  .pace-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .pace-pill.teal { background: var(--teal-dim); color: var(--teal); }
+  .pace-pill.amber { background: var(--amber-dim); color: var(--amber); }
+
+  /* Chart */
+  .chart-info { padding: 0 16px 4px; font-size: 13px; color: var(--text2); min-height: 20px; }
+  .chart-info b { color: var(--text); font-weight: 600; }
+  .chart-wrap { padding: 0 6px 6px; }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 16px; padding: 0 16px 14px; font-size: 11px; color: var(--text2); }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .legend i.dash { background: repeating-linear-gradient(90deg, var(--text2) 0 4px, transparent 4px 7px); }
+
+  /* Goals */
+  .goal-row { padding: 12px 16px 14px; border-top: 1px solid var(--border); cursor: pointer; }
+  .goal-row:active { background: var(--surface2); }
+  .goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .goal-name { font-size: 14px; font-weight: 500; }
+  .goal-amt { font-size: 16px; font-weight: 700; flex-shrink: 0; }
+  .goal-sub { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--text2); margin-top: 6px; }
+  .progress { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .progress > div { height: 100%; border-radius: 3px; transition: width 0.4s; }
 
   /* Category rows */
   .cat-row { display: flex; align-items: center; padding: 11px 16px; border-top: 1px solid var(--border); gap: 10px; cursor: pointer; }
@@ -67,25 +96,32 @@
   .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .cat-info { flex: 1; min-width: 0; }
   .cat-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cat-meta { font-size: 12px; color: var(--text2); margin-top: 1px; }
-  .cat-right { text-align: right; flex-shrink: 0; }
+  .cat-meta { font-size: 12px; color: var(--text2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-right { text-align: right; flex-shrink: 0; min-width: 104px; }
   .cat-bal { font-size: 14px; font-weight: 600; }
   .cat-spent { font-size: 12px; color: var(--text2); margin-top: 1px; }
-  .mini-bar { height: 3px; border-radius: 2px; background: var(--surface2); margin-top: 6px; overflow: hidden; }
+  .bar-wrap { position: relative; margin-top: 6px; }
+  .mini-bar { height: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
   .mini-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+  .pace-tick { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--text); opacity: 0.55; border-radius: 1px; transform: translateX(-1px); }
 
   /* Section label */
   .section-label { font-size: 12px; font-weight: 600; color: var(--text2); padding: 16px 4px 6px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-  /* Log page */
+  /* Forms */
   .log-form { padding: 16px; }
   .field-group { margin-bottom: 14px; }
   .field-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
-  select, input[type=number], input[type=text], textarea {
+  .field-help { font-size: 12px; color: var(--text3); margin-top: 6px; line-height: 1.4; }
+  .field-row { display: flex; gap: 10px; }
+  .field-row > .field-group { flex: 1; min-width: 0; }
+  select, input[type=number], input[type=text], input[type=date], textarea {
     width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
     color: var(--text); font-size: 16px; padding: 12px 14px; outline: none; -webkit-appearance: none; appearance: none;
     font-family: inherit;
   }
+  input[type=date] { display: block; min-height: 48px; color-scheme: dark; }
+  input[type=date]::-webkit-date-and-time-value { text-align: left; }
   select:focus, input:focus, textarea:focus { border-color: var(--teal); }
   textarea { resize: none; min-height: 72px; font-size: 15px; }
   .btn { display: block; width: 100%; padding: 15px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
@@ -96,8 +132,21 @@
   .amount-row { display: flex; align-items: center; gap: 8px; }
   .amount-row .currency { font-size: 20px; color: var(--text2); padding-left: 4px; }
 
+  /* Quick add */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+  .chip { position: relative; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 9px 14px; font-size: 14px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .chip:active { background: var(--teal-dim); border-color: var(--teal); }
+  .chip b { color: var(--teal); font-weight: 600; margin-left: 6px; }
+  .chip .x { display: none; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff; font-size: 14px; line-height: 22px; text-align: center; font-weight: 700; }
+  .chips.editing .x { display: block; }
+  .chips.editing .chip { border-style: dashed; }
+  .hint { font-size: 13px; color: var(--text2); padding: 0 16px 14px; line-height: 1.4; }
+
   /* History */
-  .tx-row { display: flex; align-items: flex-start; padding: 13px 16px; border-top: 1px solid var(--border); gap: 12px; }
+  .filter-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+  .month-total { font-size: 13px; color: var(--text2); padding: 10px 4px 0; }
+  .tx-row { display: flex; align-items: flex-start; padding: 13px 16px; border-top: 1px solid var(--border); gap: 12px; cursor: pointer; }
+  .tx-row:active { background: var(--surface2); }
   .tx-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
   .tx-info { flex: 1; min-width: 0; }
   .tx-cat { font-size: 14px; font-weight: 500; }
@@ -106,37 +155,53 @@
   .tx-amount { font-size: 15px; font-weight: 600; color: var(--red); flex-shrink: 0; }
   .empty-state { text-align: center; padding: 60px 20px; color: var(--text2); }
   .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
-  .empty-state p { font-size: 14px; }
+  .empty-state p { font-size: 14px; line-height: 1.5; }
+  .date-group { font-size: 12px; color: var(--text2); padding: 12px 4px 6px; font-weight: 600; }
 
   /* Settings */
-  .settings-row { display: flex; align-items: center; padding: 13px 16px; border-top: 1px solid var(--border); gap: 12px; }
+  .settings-row { display: flex; align-items: center; padding: 13px 16px; border-top: 1px solid var(--border); gap: 12px; cursor: pointer; }
   .settings-row:active { background: var(--surface2); }
-  .settings-label { flex: 1; font-size: 15px; }
-  .settings-val { font-size: 15px; color: var(--teal); font-weight: 500; }
+  .settings-label { flex: 1; font-size: 15px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .settings-val { font-size: 15px; color: var(--teal); font-weight: 500; flex-shrink: 0; }
+  .settings-group { font-size: 11px; color: var(--text2); padding: 12px 16px 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-top: 1px solid var(--border); }
+  .card > .settings-group:first-child { border-top: none; }
+  .type-tag { font-size: 11px; color: var(--text2); background: var(--surface2); border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: 1px; }
+  .add-row { padding: 14px 16px; border-top: 1px solid var(--border); color: var(--teal); font-size: 15px; font-weight: 500; cursor: pointer; }
+  .add-row:active { background: var(--surface2); }
+  .period-preview { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 8px; }
+  .period-preview span { color: var(--text2); font-size: 12px; }
+  .banner.info { background: var(--teal-dim); border-color: rgba(0,200,150,0.35); color: var(--teal); }
+  .banner.info button { background: var(--teal); }
+  .payday-row { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-top: 1px solid var(--border); cursor: pointer; font-size: 14px; }
+  .payday-row:active { background: var(--surface2); }
+  .payday-row .pd-date { flex: 1; }
+  .payday-row .pd-note { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .payday-row .pd-range { font-size: 12px; color: var(--text2); text-align: right; flex-shrink: 0; }
+  .backup-status { font-size: 13px; color: var(--text2); padding: 0 16px; line-height: 1.5; }
+  .banner { background: var(--amber-dim); border: 1px solid rgba(255,176,32,0.35); color: var(--amber); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.4; }
+  .banner button { margin-left: auto; flex-shrink: 0; background: var(--amber); color: #0D1117; border: none; border-radius: 8px; padding: 8px 12px; font-weight: 600; font-size: 13px; font-family: inherit; cursor: pointer; }
 
   /* Modal */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: flex-end; padding-bottom: var(--safe-bottom); }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: flex-end; }
   .modal-overlay.open { display: flex; }
-  .modal { background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; padding: 20px 20px calc(20px + var(--safe-bottom)); max-height: 85vh; overflow-y: auto; }
+  .modal { background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; padding: 20px 20px calc(20px + var(--safe-bottom)); max-height: 90vh; overflow-y: auto; }
   .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
   .modal-title { font-size: 17px; font-weight: 600; margin-bottom: 20px; }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
-  .modal-actions .btn { flex: 1; }
+  .modal-actions .btn { flex: 1; margin-top: 0; }
 
   /* Toast */
-  .toast { position: fixed; top: calc(var(--safe-top) + 60px); left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 500; z-index: 300; opacity: 0; transition: all 0.25s; white-space: nowrap; pointer-events: none; }
+  .toast { position: fixed; top: calc(var(--safe-top) + 60px); left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 500; z-index: 300; opacity: 0; transition: all 0.25s; white-space: nowrap; pointer-events: none; display: flex; align-items: center; max-width: calc(100vw - 32px); }
+  .toast span { overflow: hidden; text-overflow: ellipsis; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.show.has-action { pointer-events: auto; }
+  .toast button { background: none; border: none; color: var(--teal); font-weight: 700; font-size: 14px; margin-left: 14px; font-family: inherit; padding: 2px 0; cursor: pointer; }
 
   /* Colors */
   .c-teal { color: var(--teal); }
   .c-red { color: var(--red); }
   .c-amber { color: var(--amber); }
-  .bg-teal { background: var(--teal); }
-  .bg-red { background: var(--red); }
-  .bg-amber { background: var(--amber); }
-
-  /* History date group */
-  .date-group { font-size: 12px; color: var(--text2); padding: 12px 16px 4px; font-weight: 600; }
+  .c-blue { color: var(--blue); }
 
   /* Budget total pill */
   .budget-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--teal-dim); border: 1px solid rgba(0,200,150,0.3); border-radius: 20px; padding: 4px 12px; font-size: 13px; color: var(--teal); font-weight: 600; }
@@ -147,8 +212,12 @@
   <div id="header">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <div>
-        <h1 id="header-title">Budget Tracker</h1>
-        <div class="subtitle" id="header-sub">Loading...</div>
+        <h1>Budget Tracker</h1>
+        <div class="month-nav">
+          <button class="month-btn" onclick="changeMonth(-1)" aria-label="Previous month">‹</button>
+          <span id="header-month">Loading...</span>
+          <button class="month-btn" id="month-next" onclick="changeMonth(1)" aria-label="Next month">›</button>
+        </div>
       </div>
       <div class="budget-pill" id="header-pill">$0</div>
     </div>
@@ -157,6 +226,8 @@
   <div id="content">
     <!-- DASHBOARD -->
     <div class="page active" id="page-dashboard">
+      <div id="backup-banner"></div>
+
       <div class="card">
         <div class="ring-wrap">
           <svg class="ring-svg" viewBox="0 0 160 160">
@@ -167,55 +238,70 @@
           </svg>
         </div>
         <div class="ring-stats">
-          <div class="ring-stat">
-            <div class="val c-teal" id="stat-balance">$0</div>
-            <div class="lbl">Remaining</div>
-          </div>
-          <div class="ring-stat">
-            <div class="val" id="stat-spent">$0</div>
-            <div class="lbl">Spent</div>
-          </div>
-          <div class="ring-stat">
-            <div class="val" id="stat-pct">0%</div>
-            <div class="lbl">Used</div>
-          </div>
+          <div class="ring-stat"><div class="val c-teal" id="stat-balance">$0</div><div class="lbl">Remaining</div></div>
+          <div class="ring-stat"><div class="val" id="stat-spent">$0</div><div class="lbl">Spent</div></div>
+          <div class="ring-stat"><div class="val" id="stat-pct">0%</div><div class="lbl">Used</div></div>
         </div>
+        <div class="pace-line" id="pace-line"></div>
       </div>
 
-      <div class="section-label">Needs</div>
-      <div class="card" id="needs-card"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Spending by Day</span></div>
+        <div class="chart-info" id="chart-info"></div>
+        <div class="chart-wrap" id="chart"></div>
+        <div class="legend"><span><i style="background:var(--teal)"></i>Spent so far</span><span><i class="dash"></i>Even pace to budget</span></div>
+      </div>
 
-      <div class="section-label">Savings & Debt</div>
-      <div class="card" id="savings-card"></div>
-
-      <div class="section-label">Wants</div>
-      <div class="card" id="wants-card"></div>
+      <div id="goals-wrap"></div>
+      <div id="sections"></div>
     </div>
 
     <!-- LOG EXPENSE -->
     <div class="page" id="page-log">
-      <div class="log-form">
-        <div class="field-group">
-          <div class="field-label">Category</div>
-          <select id="log-cat"></select>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Quick Add</span>
+          <span class="card-action" id="quick-edit-btn" onclick="toggleQuickEdit()">Edit</span>
         </div>
-        <div class="field-group">
-          <div class="field-label">Amount</div>
-          <div class="amount-row">
-            <span class="currency">$</span>
-            <input type="number" id="log-amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+        <div class="chips" id="quick-chips"></div>
+        <div class="hint" id="quick-hint">Fill in an expense you log often below, then tap <b>Save as Quick Add</b>. Next time it's one tap.</div>
+      </div>
+
+      <div class="card">
+        <div class="log-form">
+          <div class="field-group">
+            <div class="field-label">Category</div>
+            <select id="log-cat"></select>
           </div>
+          <div class="field-row">
+            <div class="field-group">
+              <div class="field-label">Amount</div>
+              <div class="amount-row">
+                <span class="currency">$</span>
+                <input type="number" id="log-amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Date</div>
+              <input type="date" id="log-date">
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Note (optional)</div>
+            <textarea id="log-note" placeholder="What was this for?"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="logExpense()">Add Expense</button>
+          <button class="btn btn-ghost" onclick="saveQuickAdd()">Save as Quick Add</button>
         </div>
-        <div class="field-group">
-          <div class="field-label">Note (optional)</div>
-          <textarea id="log-note" placeholder="What was this for?"></textarea>
-        </div>
-        <button class="btn btn-primary" onclick="logExpense()">Add Expense</button>
       </div>
     </div>
 
     <!-- HISTORY -->
     <div class="page" id="page-history">
+      <div class="filter-bar">
+        <select id="hist-filter" onchange="histFilter=this.value; renderHistory()"></select>
+      </div>
+      <div class="month-total" id="hist-total"></div>
       <div id="history-list"></div>
     </div>
 
@@ -223,23 +309,50 @@
     <div class="page" id="page-settings">
       <div class="section-label">Budget</div>
       <div class="card">
-        <div class="card-header">
-          <span class="card-title">Total Budget</span>
-          <span class="card-action" onclick="openEditBudget()">Edit</span>
+        <div class="settings-row" onclick="openIncomeModal()">
+          <span class="settings-label">Salary per period</span>
+          <span class="settings-val" id="set-income">$0</span>
         </div>
-        <div class="settings-row" style="border:none;">
-          <span class="settings-label">Monthly Budget</span>
-          <span class="settings-val" id="set-budget">$0</span>
+        <div class="settings-row" style="cursor:default">
+          <span class="settings-label">Budgeted in categories</span>
+          <span class="settings-val" style="color:var(--text)" id="set-budget">$0</span>
         </div>
+        <div class="settings-row" style="cursor:default">
+          <span class="settings-label" id="set-diff-label">Left to assign</span>
+          <span class="settings-val" id="set-diff">$0</span>
+        </div>
+        <div class="field-help" style="padding:0 16px 12px;margin:0">Tap a category below to change its amount. When "Left to assign" is $0, every dollar of your salary has a job.</div>
+      </div>
+
+      <div class="section-label">Budget Period</div>
+      <div class="card">
+        <div class="settings-row" onclick="openPeriodModal()">
+          <span class="settings-label" id="set-period-rule">Calendar month</span>
+          <span class="settings-val">Edit</span>
+        </div>
+        <div class="field-help" style="padding:0 16px 12px;margin:0" id="set-period-now"></div>
+        <div id="payday-list"></div>
       </div>
 
       <div class="section-label">Categories</div>
       <div class="card" id="cat-settings-list"></div>
 
+      <div class="section-label">Backup &amp; Restore</div>
+      <div class="card">
+        <div style="padding:14px 0 0"><div class="backup-status" id="backup-status"></div></div>
+        <div style="padding:6px 16px 16px;">
+          <button class="btn btn-primary" style="margin-top:10px" onclick="exportBackup()">Download Backup</button>
+          <button class="btn btn-ghost" onclick="exportCSV()">Export Spreadsheet (.csv)</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('restore-input').click()">Restore from Backup</button>
+          <input type="file" id="restore-input" accept=".json,application/json" style="display:none" onchange="restoreFile(this)">
+          <div class="field-help">The backup file has everything: categories, debt, quick adds and every expense. The spreadsheet is for viewing in Excel or Google Sheets.</div>
+        </div>
+      </div>
+
       <div class="section-label">Danger Zone</div>
       <div class="card">
         <div style="padding:16px;">
-          <button class="btn btn-danger" onclick="confirmReset()">Reset All Transactions</button>
+          <button class="btn btn-danger" style="margin-top:0" onclick="confirmReset()">Reset All Transactions</button>
           <button class="btn btn-ghost" onclick="confirmResetAll()">Reset Everything</button>
         </div>
       </div>
@@ -266,51 +379,170 @@
   </div>
 </div>
 
-<!-- Modals -->
+<!-- Edit expense modal -->
+<div class="modal-overlay" id="modal-tx" onclick="closeModal('modal-tx')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Expense</div>
+    <div class="field-group">
+      <div class="field-label">Category</div>
+      <select id="tx-cat"></select>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <div class="field-label">Amount</div>
+        <div class="amount-row">
+          <span class="currency">$</span>
+          <input type="number" id="tx-amount" min="0" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Date</div>
+        <input type="date" id="tx-date">
+      </div>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Note</div>
+      <textarea id="tx-note" placeholder="What was this for?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-tx')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTx()">Save</button>
+    </div>
+    <button class="btn btn-danger" onclick="deleteTx()">Delete Expense</button>
+  </div>
+</div>
+
+<!-- Category modal -->
 <div class="modal-overlay" id="modal-cat" onclick="closeModal('modal-cat')">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-handle"></div>
-    <div class="modal-title" id="modal-cat-title">Edit Category</div>
+    <div class="modal-title" id="cat-modal-title">Edit Category</div>
+    <div class="field-row">
+      <div class="field-group" style="flex:0 0 76px">
+        <div class="field-label">Emoji</div>
+        <input type="text" id="cat-emoji" maxlength="4" style="text-align:center">
+      </div>
+      <div class="field-group">
+        <div class="field-label">Name</div>
+        <input type="text" id="cat-name" placeholder="e.g. Phone Bill">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <div class="field-label">Section</div>
+        <select id="cat-section"></select>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Type</div>
+        <select id="cat-type" onchange="updateCatTypeFields()"></select>
+      </div>
+    </div>
+    <div class="field-help" id="cat-type-help" style="margin:-6px 0 14px"></div>
     <div class="field-group">
-      <div class="field-label">Budget Amount</div>
-      <div class="amount-row">
-        <span class="currency">$</span>
-        <input type="number" id="modal-cat-amount" min="0" step="1" inputmode="decimal">
+      <div class="field-label">Monthly Budget</div>
+      <div class="amount-row"><span class="currency">$</span><input type="number" id="cat-budget" min="0" step="1" inputmode="decimal"></div>
+    </div>
+    <div id="debt-fields">
+      <div class="field-group">
+        <div class="field-label">Total owed</div>
+        <div class="amount-row"><span class="currency">$</span><input type="number" id="cat-owed" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+        <div class="field-help">The full amount owed before any payments you've logged in the app. Every payment you log here counts against it, and your monthly budget is used to estimate the payoff date.</div>
       </div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal('modal-cat')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveCatBudget()">Save</button>
+      <button class="btn btn-primary" onclick="saveCat()">Save</button>
     </div>
+    <button class="btn btn-danger" id="cat-delete-btn" onclick="deleteCat()">Delete Category</button>
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-budget" onclick="closeModal('modal-budget')">
+<!-- Salary modal -->
+<div class="modal-overlay" id="modal-income" onclick="closeModal('modal-income')">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-handle"></div>
-    <div class="modal-title">Total Monthly Budget</div>
+    <div class="modal-title">Salary per Period</div>
     <div class="field-group">
-      <div class="field-label">Amount</div>
-      <div class="amount-row">
-        <span class="currency">$</span>
-        <input type="number" id="modal-budget-amount" min="0" step="50" inputmode="decimal">
-      </div>
+      <div class="field-label">Take-home pay you receive each payday</div>
+      <div class="amount-row"><span class="currency">$</span><input type="number" id="income-amount" min="0" step="1" inputmode="decimal"></div>
+      <div class="field-help">Your categories are compared against this so you can see if the budget adds up. Set it to 0 to hide the comparison.</div>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-ghost" onclick="closeModal('modal-budget')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveBudget()">Save</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-income')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveIncome()">Save</button>
     </div>
   </div>
 </div>
 
+<!-- Payday override modal -->
+<div class="modal-overlay" id="modal-payday" onclick="closeModal('modal-payday')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="payday-title">Payday</div>
+    <p style="color:var(--text2);font-size:14px;line-height:1.5;margin-bottom:16px;" id="payday-msg"></p>
+    <div class="field-group">
+      <div class="field-label">Actual payday</div>
+      <input type="date" id="payday-date">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-payday')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePayday()">Save</button>
+    </div>
+    <button class="btn btn-ghost" id="payday-reset" onclick="resetPayday()">Use the normal payday</button>
+  </div>
+</div>
+
+<!-- Budget period modal -->
+<div class="modal-overlay" id="modal-period" onclick="closeModal('modal-period')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Budget Period</div>
+    <div class="field-group">
+      <div class="field-label">My budget month starts</div>
+      <select id="per-mode" onchange="updatePeriodForm()">
+        <option value="payday">After payday</option>
+        <option value="day">On a set day of the month</option>
+        <option value="calendar">On the 1st (calendar month)</option>
+      </select>
+    </div>
+    <div id="per-payday-fields">
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">Payday</div>
+          <select id="per-weekday" onchange="updatePeriodForm()"></select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Budget starts</div>
+          <select id="per-offset" onchange="updatePeriodForm()"></select>
+        </div>
+      </div>
+    </div>
+    <div id="per-day-fields">
+      <div class="field-group">
+        <div class="field-label">Day of the month</div>
+        <input type="number" id="per-day" min="1" max="31" step="1" inputmode="numeric" oninput="updatePeriodForm()">
+        <div class="field-help">In shorter months, days past the end (like the 31st) use the last day of the month.</div>
+      </div>
+    </div>
+    <div class="period-preview" id="per-preview"></div>
+    <div class="field-help">Each period runs until the day before the next one starts. Expenses are grouped into periods automatically, including ones you've already logged.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-period')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePeriod()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
 <div class="modal-overlay" id="modal-confirm" onclick="closeModal('modal-confirm')">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-handle"></div>
     <div class="modal-title" id="modal-confirm-title">Are you sure?</div>
-    <p style="color:var(--text2);font-size:14px;margin-bottom:20px;" id="modal-confirm-msg"></p>
+    <p style="color:var(--text2);font-size:14px;line-height:1.5;margin-bottom:20px;" id="modal-confirm-msg"></p>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal('modal-confirm')">Cancel</button>
-      <button class="btn btn-danger" id="modal-confirm-btn">Reset</button>
+      <button class="btn btn-danger" style="margin-top:0" id="modal-confirm-btn">Confirm</button>
     </div>
   </div>
 </div>
@@ -318,263 +550,1013 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ── State ──────────────────────────────────────────────────────────────────
+// ── Setup ──────────────────────────────────────────────────────────────────
+const STORE_KEY = 'bt_state';
+
+const SECTIONS = [
+  { id:'needs',   label:'Needs' },
+  { id:'savings', label:'Savings & Debt' },
+  { id:'wants',   label:'Wants' },
+];
+const SECTION_COLORS = { needs:'#00C896', savings:'#4F9EFF', wants:'#B48EFF' };
+
+const TYPES = {
+  spend: { label:'Flexible',     help:'Everyday spending. Shows whether you\'re on pace and how much you can spend per day.' },
+  bill:  { label:'Fixed amount', help:'A set amount each period, like a bill or a savings transfer. Shows paid or not paid.' },
+  debt:  { label:'Debt',         help:'Payments toward a debt. Tracks what\'s left and when it\'ll be paid off.' },
+};
+
 const DEFAULT_CATEGORIES = [
   // Needs
-  { id:'rent',     name:'Rent / Mortgage',       section:'needs',   budget:500,  emoji:'🏠' },
-  { id:'util',     name:'Utilities',              section:'needs',   budget:140,  emoji:'💡' },
-  { id:'groc',     name:'Groceries',              section:'needs',   budget:600,  emoji:'🛒' },
-  { id:'gas',      name:'Transportation (Gas)',   section:'needs',   budget:200,  emoji:'⛽' },
-  { id:'ins',      name:'Car Insurance',          section:'needs',   budget:30,   emoji:'🚗' },
-  { id:'lic',      name:'Car License',            section:'needs',   budget:20,   emoji:'📄' },
-  { id:'pets',     name:'Pets',                   section:'needs',   budget:100,  emoji:'🐾' },
+  { id:'rent',  name:'Rent / Mortgage',        section:'needs',   budget:500, emoji:'🏠', type:'bill'  },
+  { id:'util',  name:'Utilities',              section:'needs',   budget:140, emoji:'💡', type:'bill'  },
+  { id:'groc',  name:'Groceries',              section:'needs',   budget:632.97, emoji:'🛒', type:'spend' },
+  { id:'gas',   name:'Transportation (Gas)',   section:'needs',   budget:200, emoji:'⛽', type:'spend' },
+  { id:'ins',   name:'Car Insurance',          section:'needs',   budget:30,  emoji:'🚗', type:'bill'  },
+  { id:'lic',   name:'Car License',            section:'needs',   budget:20,  emoji:'📄', type:'bill'  },
+  { id:'pets',  name:'Pets',                   section:'needs',   budget:100, emoji:'🐾', type:'spend' },
   // Savings & Debt
-  { id:'sind',     name:'Sindicato',              section:'savings', budget:450,  emoji:'🏦' },
-  { id:'emerg',    name:'Emergency / Savings',    section:'savings', budget:500,  emoji:'🛡️' },
-  { id:'baby',     name:'Baby Fund',              section:'savings', budget:100,  emoji:'👶' },
-  { id:'debt',     name:'Debt Repayment – Ang',   section:'savings', budget:300,  emoji:'💳' },
+  { id:'sind',  name:'Sindicato',              section:'savings', budget:450, emoji:'🏦', type:'bill'  },
+  { id:'emerg', name:'Emergency / Savings',    section:'savings', budget:500, emoji:'🛡️', type:'bill'  },
+  { id:'baby',  name:'Baby Fund',              section:'savings', budget:100, emoji:'👶', type:'bill'  },
+  { id:'debt',  name:'Debt Repayment – Ang',   section:'savings', budget:300, emoji:'💳', type:'debt'  },
   // Wants
-  { id:'parta',    name:'Partner A – Discretionary', section:'wants', budget:230, emoji:'👤' },
-  { id:'partb',    name:'Partner B – Discretionary', section:'wants', budget:230, emoji:'👥' },
-];
+  { id:'parta', name:'Partner A – Discretionary', section:'wants', budget:280, emoji:'👤', type:'spend' },
+  { id:'partb', name:'Partner B – Discretionary', section:'wants', budget:280, emoji:'👥', type:'spend' },
+].map(c => ({ owed:0, archived:false, ...c }));
 
-const SECTION_COLORS = {
-  needs:   '#00C896',
-  savings: '#4F9EFF',
-  wants:   '#B48EFF',
-};
+const DEFAULT_PERIOD = { mode:'payday', weekday:5, offset:1, day:1 }; // paid last Friday; budget runs from the day after payday through the next payday
+const DEFAULT_INCOME = 2950;
+const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-let state = {
-  budget: 3400,
-  categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
-  transactions: [],
-};
+function freshState() {
+  return {
+    version: 2,
+    period: { ...DEFAULT_PERIOD },
+    periodConfirmed: false,
+    paydayOverrides: {},
+    income: DEFAULT_INCOME,
+    categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+    transactions: [],
+    quickAdds: [],
+    lastBackup: null,
+  };
+}
 
+let state = freshState();
+const now0 = new Date();
+let view = { y: now0.getFullYear(), m: now0.getMonth() };
+let histFilter = 'all';
+let editingTxId = null;
 let editingCatId = null;
+let quickEditing = false;
+let chartSel = null;
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+const pad = n => String(n).padStart(2, '0');
+const localDateStr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayStr = () => localDateStr(new Date());
+const safeId = v => String(v).replace(/[^\w-]/g, '_');
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmt(n) {
+  const a = Math.round(Math.abs(n) * 100) / 100;
+  const cents = a % 1 !== 0;
+  return '$' + a.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 });
+}
+function fmtS(n) { return (n < -0.004 ? '-' : '') + fmt(n); }
+function fmtShort(n) {
+  if (n >= 1000) return '$' + (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
+  return '$' + Math.round(n);
+}
+function monthLabel(y, m, opts = { month:'long', year:'numeric' }) {
+  return new Date(y, m, 1).toLocaleDateString('en-US', opts);
+}
+function dateFromInput(val, keep) {
+  // keep: an existing Date to preserve the time of day if the day is unchanged
+  if (!val) return new Date();
+  if (keep && localDateStr(keep) === val) return keep;
+  if (val === todayStr()) return new Date();
+  const [y, m, d] = val.split('-').map(Number);
+  return new Date(y, m - 1, d, 12, 0, 0);
+}
+
+const catById = id => state.categories.find(c => c.id === id);
+const activeCats = () => state.categories.filter(c => !c.archived);
+
+// ── Budget periods ──
+// A period is identified by the calendar month {y, m} whose payday (or set day) starts it.
+const DAY_MS = 86400000;
+const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const dayDiff = (a, b) => Math.round((midnight(b) - midnight(a)) / DAY_MS);
+const shortDate = d => d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+
+const monthKey = (y, m) => { const b = new Date(y, m, 1); return `${b.getFullYear()}-${pad(b.getMonth() + 1)}`; };
+function normalPayday(y, m, pr = state.period) {
+  const last = new Date(y, m + 1, 0);
+  const back = (last.getDay() - pr.weekday + 7) % 7;
+  return new Date(last.getFullYear(), last.getMonth(), last.getDate() - back);
+}
+function paydayOf(y, m, pr = state.period) {
+  const ov = (state.paydayOverrides || {})[monthKey(y, m)];
+  if (ov) { const [yy, mm, dd] = ov.split('-').map(Number); return new Date(yy, mm - 1, dd); }
+  const last = new Date(y, m + 1, 0);
+  const back = (last.getDay() - pr.weekday + 7) % 7;
+  return new Date(last.getFullYear(), last.getMonth(), last.getDate() - back);
+}
+function periodStart(y, m, pr = state.period) {
+  const b = new Date(y, m, 1); y = b.getFullYear(); m = b.getMonth();
+  if (pr.mode === 'calendar') return new Date(y, m, 1);
+  if (pr.mode === 'day') return new Date(y, m, Math.min(pr.day, new Date(y, m + 1, 0).getDate()));
+  return addDays(paydayOf(y, m, pr), pr.offset);
+}
+function periodBounds(y, m, pr = state.period) {
+  return { start: periodStart(y, m, pr), end: periodStart(y, m + 1, pr) }; // end is exclusive
+}
+function periodOf(date, pr = state.period) {
+  const d = midnight(new Date(date));
+  let y = d.getFullYear(), m = d.getMonth();
+  for (let i = 0; i < 4; i++) {
+    if (d < periodStart(y, m, pr)) m--;
+    else if (d >= periodStart(y, m + 1, pr)) m++;
+    else break;
+  }
+  const b = new Date(y, m, 1);
+  return { y: b.getFullYear(), m: b.getMonth() };
+}
+function periodLabel(y, m, pr = state.period) {
+  if (pr.mode === 'calendar') return monthLabel(y, m);
+  const { start, end } = periodBounds(y, m, pr);
+  const last = addDays(end, -1);
+  const yr = last.getFullYear() !== new Date().getFullYear() ? `, ${last.getFullYear()}` : '';
+  return `${shortDate(start)} – ${shortDate(last)}${yr}`;
+}
+function easterSunday(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+// Belize public holidays that can land on a month-end payday
+function holidayOn(d) {
+  const md = `${d.getMonth() + 1}-${d.getDate()}`;
+  if (md === '12-25') return 'Christmas Day';
+  if (md === '12-26') return 'Boxing Day';
+  if (md === '1-1') return "New Year's Day";
+  const gf = addDays(easterSunday(d.getFullYear()), -2);
+  if (dayDiff(gf, d) === 0) return 'Good Friday';
+  const hs = addDays(easterSunday(d.getFullYear()), -1);
+  if (dayDiff(hs, d) === 0) return 'Holy Saturday';
+  return null;
+}
+
+const unitWord = () => state.period.mode === 'calendar' ? 'month' : 'period';
+const anchorIdx = p => p.y * 12 + p.m;
+
+function inMonth(t, y, m) {
+  const d = new Date(t.date);
+  const b = periodBounds(y, m);
+  return d >= b.start && d < b.end;
+}
+function monthTx() { return state.transactions.filter(t => inMonth(t, view.y, view.m)); }
+function spentFor(catId, txs = monthTx()) { return sum(txs.filter(t => t.catId === catId), t => t.amount); }
+function allTimeFor(catId) { return sum(state.transactions.filter(t => t.catId === catId), t => t.amount); }
+function totalBudget() { return sum(activeCats(), c => c.budget); }
+
+function timeInfo() {
+  const { start, end } = periodBounds(view.y, view.m);
+  const dim = dayDiff(start, end);
+  const today = midnight(new Date());
+  if (today >= start && today < end) {
+    const day = dayDiff(start, today) + 1;
+    return { cur:true, past:false, dim, day, frac: day / dim, daysLeft: dim - day + 1, start, end };
+  }
+  const past = today >= end;
+  return { cur:false, past, dim, day: past ? dim : 0, frac: past ? 1 : 0, daysLeft: past ? 0 : dim, start, end };
+}
 
 // ── Storage ────────────────────────────────────────────────────────────────
 function save() {
-  try { localStorage.setItem('bt_state', JSON.stringify(state)); } catch(e) {}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function migrate(s) {
+  const out = freshState();
+  if (!s || typeof s !== 'object') return out;
+  if (Array.isArray(s.categories)) out.categories = s.categories;
+  if (Array.isArray(s.transactions)) out.transactions = s.transactions;
+  if (Array.isArray(s.quickAdds)) out.quickAdds = s.quickAdds;
+  out.lastBackup = s.lastBackup || null;
+  out.income = s.income !== undefined ? Math.max(num(s.income), 0) : DEFAULT_INCOME;
+  if (s.paydayOverrides && typeof s.paydayOverrides === 'object') {
+    Object.entries(s.paydayOverrides).forEach(([k, v]) => {
+      if (/^\d{4}-\d{2}$/.test(k) && /^\d{4}-\d{2}-\d{2}$/.test(v)) out.paydayOverrides[k] = v;
+    });
+  }
+  out.periodConfirmed = !!s.periodConfirmed;
+  if (s.period && typeof s.period === 'object' && s.periodConfirmed) {
+    const pr = s.period;
+    out.period = {
+      mode: ['payday', 'day', 'calendar'].includes(pr.mode) ? pr.mode : DEFAULT_PERIOD.mode,
+      weekday: Math.min(Math.max(Math.round(num(pr.weekday)), 0), 6),
+      offset: Math.min(Math.max(Math.round(num(pr.offset)), 0), 6),
+      day: Math.min(Math.max(Math.round(num(pr.day)) || 1, 1), 31),
+    };
+  }
+  if (!s.version) {
+    // Data from the first version of the app: make sure all default categories exist
+    DEFAULT_CATEGORIES.forEach(def => {
+      if (!out.categories.find(c => c && c.id === def.id)) out.categories.push({ ...def });
+    });
+  }
+  out.categories = out.categories.filter(c => c && c.id != null).map(c => {
+    const def = DEFAULT_CATEGORIES.find(d => d.id === c.id);
+    return {
+      id: safeId(c.id),
+      name: String(c.name || 'Category'),
+      section: SECTION_COLORS[c.section] ? c.section : 'needs',
+      budget: num(c.budget),
+      emoji: String(c.emoji || '💰'),
+      type: c.type === 'fund' ? 'bill' : TYPES[c.type] ? c.type : (def ? def.type : 'spend'),
+      owed: num(c.owed),
+      archived: !!c.archived,
+    };
+  });
+  out.transactions = out.transactions
+    .filter(t => t && t.catId != null && !isNaN(parseFloat(t.amount)) && !isNaN(new Date(t.date)))
+    .map(t => ({ id: safeId(t.id), catId: safeId(t.catId), amount: num(t.amount), note: String(t.note || ''), date: new Date(t.date).toISOString() }));
+  out.quickAdds = out.quickAdds
+    .filter(q => q && q.catId != null && num(q.amount) > 0)
+    .map(q => ({ id: safeId(q.id), catId: safeId(q.catId), amount: num(q.amount), note: String(q.note || '') }));
+  out.version = 2;
+  return out;
 }
 
 function load() {
   try {
-    const raw = localStorage.getItem('bt_state');
-    if (raw) {
-      const saved = JSON.parse(raw);
-      state = { ...state, ...saved };
-      // Ensure all default categories exist
-      DEFAULT_CATEGORIES.forEach(def => {
-        if (!state.categories.find(c => c.id === def.id)) {
-          state.categories.push({ ...def });
-        }
-      });
-    }
-  } catch(e) {}
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) state = migrate(JSON.parse(raw));
+  } catch (e) {}
 }
 
-// ── Computed ───────────────────────────────────────────────────────────────
-function spentFor(catId) {
-  return state.transactions.filter(t => t.catId === catId).reduce((s,t) => s + t.amount, 0);
+// ── Render: header ─────────────────────────────────────────────────────────
+function renderHeader() {
+  document.getElementById('header-month').textContent = periodLabel(view.y, view.m);
+  document.getElementById('month-next').disabled = anchorIdx(view) >= anchorIdx(periodOf(new Date()));
+  document.getElementById('header-pill').textContent = fmt(totalBudget());
 }
 
-function totalSpent() {
-  return state.transactions.reduce((s,t) => s + t.amount, 0);
+function changeMonth(delta) {
+  const d = new Date(view.y, view.m + delta, 1);
+  if (anchorIdx({ y: d.getFullYear(), m: d.getMonth() }) > anchorIdx(periodOf(new Date()))) return;
+  view = { y: d.getFullYear(), m: d.getMonth() };
+  chartSel = null;
+  renderAll();
 }
 
-function totalBudget() {
-  return state.categories.reduce((s,c) => s + c.budget, 0);
-}
-
-// ── Render ─────────────────────────────────────────────────────────────────
-function fmt(n) {
-  return '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:2});
-}
-
+// ── Render: dashboard ──────────────────────────────────────────────────────
 function renderDashboard() {
-  const spent = totalSpent();
+  const ti = timeInfo();
+  const txs = monthTx();
+  const cats = activeCats();
   const budget = totalBudget();
+  const spent = sum(txs, t => t.amount);
   const balance = budget - spent;
   const pct = budget > 0 ? Math.min(spent / budget, 1) : 0;
 
+  // Backup reminder
+  const daysSinceBackup = state.lastBackup ? (Date.now() - new Date(state.lastBackup)) / 86400000 : Infinity;
+  document.getElementById('backup-banner').innerHTML =
+    state.transactions.length && daysSinceBackup > 14
+      ? `<div class="banner"><span>${state.lastBackup ? 'No backup in over 2 weeks.' : 'You haven\'t backed up your data yet.'}</span><button onclick="exportBackup()">Back up</button></div>`
+      : '';
+  const incDiff = state.income - budget;
+  if (state.income > 0 && Math.abs(incDiff) >= 0.01) {
+    document.getElementById('backup-banner').innerHTML += incDiff < 0
+      ? `<div class="banner"><span>Your categories add up to ${fmt(budget)}, which is ${fmt(-incDiff)} more than your ${fmt(state.income)} salary.</span><button onclick="switchTabById('settings')">Adjust</button></div>`
+      : `<div class="banner info"><span>${fmt(incDiff)} of your ${fmt(state.income)} salary isn't assigned to a category yet.</span><button onclick="switchTabById('settings')">Assign</button></div>`;
+  }
+
   // Ring
   const circ = 2 * Math.PI * 66;
-  const offset = circ * (1 - pct);
   const fill = document.getElementById('ring-fill');
-  fill.style.strokeDashoffset = offset;
+  fill.style.strokeDashoffset = circ * (1 - pct);
   fill.style.stroke = pct >= 1 ? '#FF4F4F' : pct >= 0.9 ? '#FFB020' : '#00C896';
-
   document.getElementById('ring-spent').textContent = fmt(spent);
   document.getElementById('ring-label').textContent = `of ${fmt(budget)} budget`;
-  document.getElementById('stat-balance').textContent = fmt(balance);
-  document.getElementById('stat-balance').className = 'val ' + (balance < 0 ? 'c-red' : 'c-teal');
+  const balEl = document.getElementById('stat-balance');
+  balEl.textContent = fmtS(balance);
+  balEl.className = 'val ' + (balance < 0 ? 'c-red' : 'c-teal');
   document.getElementById('stat-spent').textContent = fmt(spent);
-  document.getElementById('stat-pct').textContent = Math.round(pct * 100) + '%';
+  document.getElementById('stat-pct').textContent = (budget > 0 ? Math.round(spent / budget * 100) : 0) + '%';
 
-  // Header
-  document.getElementById('header-title').textContent = 'Budget Tracker';
-  document.getElementById('header-sub').textContent = new Date().toLocaleDateString('en-US', {month:'long', year:'numeric'});
-  document.getElementById('header-pill').textContent = fmt(budget);
+  // Pace line (flexible categories)
+  const flex = cats.filter(c => c.type === 'spend');
+  const flexB = sum(flex, c => c.budget);
+  const flexS = sum(flex, c => spentFor(c.id, txs));
+  let pace = '';
+  if (ti.cur) {
+    const left = flexB - flexS;
+    const ahead = flexS > flexB * ti.frac + Math.max(flexB * 0.03, 1);
+    pace = `<div>Day ${ti.day} of ${ti.dim}${flexB ? `<span class="pace-pill ${ahead ? 'amber' : 'teal'}">${ahead ? 'Ahead of pace' : 'On pace'}</span>` : ''}</div>`;
+    if (flexB) {
+      pace += left >= 0
+        ? `<div class="pace-big"><b>${fmt(left / ti.daysLeft)}</b>/day left for flexible spending</div>`
+        : `<div class="pace-big c-red">Flexible spending is over by ${fmt(-left)}</div>`;
+    }
+  } else if (ti.past) {
+    pace = `${unitWord() === 'month' ? 'Month' : 'Period'} closed · ${balance >= 0 ? `<span class="c-teal">${fmt(balance)} under budget</span>` : `<span class="c-red">${fmt(-balance)} over budget</span>`}`;
+  }
+  const paceEl = document.getElementById('pace-line');
+  paceEl.innerHTML = pace;
+  paceEl.style.display = pace ? '' : 'none';
 
-  // Category cards
-  ['needs','savings','wants'].forEach(section => {
-    const card = document.getElementById(section === 'needs' ? 'needs-card' : section === 'savings' ? 'savings-card' : 'wants-card');
-    const cats = state.categories.filter(c => c.section === section);
-    const color = SECTION_COLORS[section];
-    card.innerHTML = cats.map(cat => {
-      const s = spentFor(cat.id);
-      const b = cat.budget;
-      const bal = b - s;
-      const p = b > 0 ? Math.min(s / b, 1) : 0;
-      const barColor = p >= 1 ? 'var(--red)' : p >= 0.9 ? 'var(--amber)' : color;
-      const balColor = bal < 0 ? 'c-red' : bal === b ? 'c-teal' : '';
-      return `<div class="cat-row" onclick="openCatDetail('${cat.id}')">
-        <div class="cat-dot" style="background:${color}"></div>
-        <div class="cat-info">
-          <div class="cat-name">${cat.emoji} ${cat.name}</div>
-          <div class="mini-bar"><div class="mini-bar-fill" style="width:${p*100}%;background:${barColor}"></div></div>
-        </div>
-        <div class="cat-right">
-          <div class="cat-bal ${balColor}">${fmt(bal)}</div>
-          <div class="cat-spent">${fmt(s)} spent</div>
-        </div>
+  renderChart(txs, budget, ti);
+  renderGoals(ti);
+
+  // Category sections
+  document.getElementById('sections').innerHTML = SECTIONS.map(sec => {
+    const list = cats.filter(c => c.section === sec.id);
+    if (!list.length) return '';
+    return `<div class="section-label">${sec.label}</div><div class="card">${list.map(c => catRow(c, txs, ti)).join('')}</div>`;
+  }).join('');
+}
+
+function catRow(cat, txs, ti) {
+  const s = spentFor(cat.id, txs);
+  const b = cat.budget;
+  const bal = b - s;
+  const p = b > 0 ? Math.min(s / b, 1) : (s > 0 ? 1 : 0);
+  const color = SECTION_COLORS[cat.section];
+  let barColor = color, meta = '', tick = '';
+
+  if (cat.type === 'spend') {
+    if (bal < 0) {
+      meta = `<span class="c-red">Over by ${fmt(-bal)}</span>`;
+      barColor = 'var(--red)';
+    } else if (bal === 0 && b > 0) {
+      meta = '<span class="c-teal">Used in full ✓</span>';
+    } else if (ti.cur) {
+      const ahead = s > b * ti.frac + Math.max(b * 0.05, 1);
+      meta = `${fmt(bal / ti.daysLeft)}/day left · ` + (ahead ? '<span class="c-amber">ahead of pace</span>' : '<span class="c-teal">on pace</span>');
+      if (ahead) barColor = 'var(--amber)';
+      if (b > 0) tick = `<div class="pace-tick" style="left:${ti.frac * 100}%"></div>`;
+    } else if (ti.past) {
+      meta = bal > 0 ? `${fmt(bal)} left unspent` : 'Used in full';
+    }
+  } else if (cat.type === 'bill') {
+    if (bal < 0) meta = `<span class="c-amber">Paid ${fmt(-bal)} more than budgeted</span>`;
+    else if (s >= b && b > 0) meta = '<span class="c-teal">Paid ✓</span>';
+    else if (s > 0) meta = `Partly paid · ${fmt(bal)} to go`;
+    else meta = ti.past ? '<span class="c-red">Not paid</span>' : 'Not paid yet';
+    if (bal < 0) barColor = 'var(--amber)';
+  } else if (cat.type === 'debt') {
+    meta = cat.owed > 0 ? `${fmt(Math.max(cat.owed - allTimeFor(cat.id), 0))} left to pay` : 'Set total owed in Settings';
+  }
+
+  const balColor = bal < 0 ? (cat.type === 'spend' ? 'c-red' : 'c-amber') : (s === 0 ? 'c-teal' : '');
+  return `<div class="cat-row" onclick="goHistory('${cat.id}')">
+    <div class="cat-dot" style="background:${color}"></div>
+    <div class="cat-info">
+      <div class="cat-name">${esc(cat.emoji)} ${esc(cat.name)}</div>
+      <div class="cat-meta">${meta}</div>
+      <div class="bar-wrap"><div class="mini-bar"><div class="mini-bar-fill" style="width:${p * 100}%;background:${barColor}"></div></div>${tick}</div>
+    </div>
+    <div class="cat-right">
+      <div class="cat-bal ${balColor}">${fmtS(bal)}</div>
+      <div class="cat-spent">${fmt(s)} of ${fmt(b)}</div>
+    </div>
+  </div>`;
+}
+
+// ── Chart ──────────────────────────────────────────────────────────────────
+function renderChart(txs, budget, ti) {
+  const W = 340, H = 170, L = 40, R = 12, T = 12, B = 24;
+  const dim = ti.dim;
+  const daily = new Array(dim + 1).fill(0);
+  txs.forEach(t => { const i = dayDiff(ti.start, new Date(t.date)) + 1; if (i >= 1 && i <= dim) daily[i] += t.amount; });
+  const dayLbl = d => shortDate(addDays(ti.start, d - 1));
+  const cum = [0];
+  for (let d = 1; d <= dim; d++) cum[d] = cum[d - 1] + daily[d];
+  const lastDay = ti.cur ? ti.day : (ti.past ? dim : 0);
+  const topVal = Math.max(budget, cum[lastDay] || 0, 1);
+  const maxY = topVal * 1.08;
+  const x = d => L + (d / dim) * (W - L - R);
+  const y = v => T + (1 - v / maxY) * (H - T - B);
+
+  let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  // grid + y labels
+  [0, budget / 2, budget].forEach(v => {
+    if (budget <= 0 && v > 0) return;
+    svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2A3141" stroke-width="1"/>`;
+    svg += `<text x="${L - 6}" y="${y(v) + 4}" fill="#8B95A3" font-size="10" text-anchor="end">${fmtShort(v)}</text>`;
+  });
+  // x labels
+  const ticks = [...new Set([1, Math.round(dim / 3), Math.round(dim * 2 / 3), dim])];
+  ticks.forEach((d, i) => {
+    const anchor = i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle';
+    const tx = i === 0 ? x(0) : i === ticks.length - 1 ? x(dim) : x(d - 0.5);
+    svg += `<text x="${tx}" y="${H - 6}" fill="#8B95A3" font-size="10" text-anchor="${anchor}">${dayLbl(d)}</text>`;
+  });
+  // even pace line
+  if (budget > 0) svg += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(dim)}" y2="${y(budget)}" stroke="#8B95A3" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  // actual
+  if (lastDay > 0) {
+    const pts = [];
+    for (let d = 0; d <= lastDay; d++) pts.push(`${x(d).toFixed(1)},${y(cum[d]).toFixed(1)}`);
+    svg += `<polygon points="${x(0)},${y(0)} ${pts.join(' ')} ${x(lastDay)},${y(0)}" fill="rgba(0,200,150,0.12)"/>`;
+    svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#00C896" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += `<circle cx="${x(lastDay)}" cy="${y(cum[lastDay])}" r="4" fill="#00C896"/>`;
+  }
+  // selected day
+  if (chartSel) {
+    svg += `<line x1="${x(chartSel)}" x2="${x(chartSel)}" y1="${T}" y2="${H - B}" stroke="#F0F4F8" stroke-opacity="0.35" stroke-width="1"/>`;
+    if (chartSel <= lastDay) svg += `<circle cx="${x(chartSel)}" cy="${y(cum[chartSel])}" r="5" fill="#0D1117" stroke="#F0F4F8" stroke-width="2"/>`;
+  }
+  // tap targets
+  const cw = (W - L - R) / dim;
+  for (let d = 1; d <= dim; d++) {
+    svg += `<rect x="${x(d) - cw}" y="${T}" width="${cw}" height="${H - T - B}" fill="transparent" style="cursor:pointer" onclick="chartTap(${d})"/>`;
+  }
+  svg += `</svg>`;
+  document.getElementById('chart').innerHTML = svg;
+
+  const info = document.getElementById('chart-info');
+  if (chartSel) {
+    info.innerHTML = chartSel > lastDay
+      ? `${dayLbl(chartSel)} · <b>coming up</b> · even pace would be ${fmt(budget * chartSel / dim)} by then`
+      : `${dayLbl(chartSel)} · <b>${fmt(daily[chartSel])}</b> that day · ${fmt(cum[chartSel])} so far`;
+  } else if (lastDay > 0) {
+    const ideal = budget * lastDay / dim;
+    const diff = cum[lastDay] - ideal;
+    info.innerHTML = `${fmt(cum[lastDay])} spent · ${Math.abs(diff) < 1 ? 'right on pace' : diff > 0 ? `<span class="c-amber">${fmt(diff)} ahead of even pace</span>` : `<span class="c-teal">${fmt(-diff)} under even pace</span>`}`;
+  } else {
+    info.textContent = 'Nothing logged yet';
+  }
+}
+
+function chartTap(d) {
+  chartSel = chartSel === d ? null : d;
+  renderChart(monthTx(), totalBudget(), timeInfo());
+}
+
+// ── Goals & Debt ───────────────────────────────────────────────────────────
+function renderGoals(ti) {
+  const cats = activeCats().filter(c => c.type === 'debt');
+  const wrap = document.getElementById('goals-wrap');
+  if (!cats.length) { wrap.innerHTML = ''; return; }
+  const curP = periodOf(new Date());
+
+  const rows = cats.map(c => {
+    const all = allTimeFor(c.id);
+    const month = spentFor(c.id);
+    // debt
+    if (!(c.owed > 0)) {
+      return `<div class="goal-row" onclick="openCatModal('${c.id}')">
+        <div class="goal-top"><span class="goal-name">${esc(c.emoji)} ${esc(c.name)}</span><span class="goal-amt c-teal" style="font-size:13px">Set up ›</span></div>
+        <div class="goal-sub"><span>Tap to enter the total owed and track the payoff</span></div>
       </div>`;
-    }).join('');
+    }
+    const remaining = Math.max(c.owed - all, 0);
+    const pct = Math.min(all / c.owed, 1);
+    let payoff;
+    if (remaining <= 0) payoff = '<span class="c-teal">Paid off 🎉</span>';
+    else if (c.budget > 0) {
+      const n = Math.ceil(remaining / c.budget);
+      const paidThisMonth = sum(state.transactions.filter(t => t.catId === c.id && inMonth(t, curP.y, curP.m)), t => t.amount);
+      const offset = paidThisMonth >= c.budget ? n : n - 1;
+      const d = periodStart(curP.y, curP.m + offset);
+      payoff = `${n} payment${n > 1 ? 's' : ''} left · ~${monthLabel(d.getFullYear(), d.getMonth(), { month:'short', year:'numeric' })}`;
+    } else payoff = 'Set a monthly budget to estimate';
+    return `<div class="goal-row" onclick="openCatModal('${c.id}')">
+      <div class="goal-top"><span class="goal-name">${esc(c.emoji)} ${esc(c.name)}</span><span class="goal-amt">${fmt(remaining)} <span style="font-size:12px;color:var(--text2);font-weight:500">left</span></span></div>
+      <div class="progress"><div style="width:${pct * 100}%;background:var(--teal)"></div></div>
+      <div class="goal-sub"><span>Paid ${fmt(all)} of ${fmt(c.owed)}</span><span>${payoff}</span></div>
+    </div>`;
+  }).join('');
+
+  wrap.innerHTML = `<div class="section-label">Debt Payoff</div><div class="card">${rows}</div>`;
+}
+
+// ── Log ────────────────────────────────────────────────────────────────────
+function catOptions(selected, includeId) {
+  const out = SECTIONS.map(sec => {
+    const list = state.categories.filter(c => c.section === sec.id && (!c.archived || c.id === includeId));
+    if (!list.length) return '';
+    return `<optgroup label="${sec.label}">${list.map(c => `<option value="${c.id}"${c.id === selected ? ' selected' : ''}>${esc(c.emoji)} ${esc(c.name)}${c.archived ? ' (deleted)' : ''}</option>`).join('')}</optgroup>`;
+  }).join('');
+  return out;
+}
+
+function renderLog() {
+  const sel = document.getElementById('log-cat');
+  const prev = sel.value;
+  sel.innerHTML = catOptions(prev);
+  if (!sel.value && sel.options.length) sel.selectedIndex = 0;
+  const dateEl = document.getElementById('log-date');
+  if (!dateEl.value) dateEl.value = todayStr();
+
+  const chipsEl = document.getElementById('quick-chips');
+  const qa = state.quickAdds.filter(q => { const c = catById(q.catId); return c && !c.archived; });
+  chipsEl.innerHTML = qa.map(q => {
+    const c = catById(q.catId);
+    return `<div class="chip" onclick="quickTap('${q.id}')">${esc(c.emoji)} ${esc(q.note || c.name)}<b>${fmt(q.amount)}</b><span class="x" onclick="event.stopPropagation();removeQuick('${q.id}')">×</span></div>`;
+  }).join('');
+  if (!qa.length) quickEditing = false;
+  chipsEl.classList.toggle('editing', quickEditing);
+  chipsEl.style.display = qa.length ? '' : 'none';
+  document.getElementById('quick-hint').style.display = qa.length ? 'none' : '';
+  const editBtn = document.getElementById('quick-edit-btn');
+  editBtn.style.display = qa.length ? '' : 'none';
+  editBtn.textContent = quickEditing ? 'Done' : 'Edit';
+}
+
+function logExpense() {
+  const catId = document.getElementById('log-cat').value;
+  const amount = parseFloat(document.getElementById('log-amount').value);
+  const note = document.getElementById('log-note').value.trim();
+  if (!catId) { showToast('Pick a category'); return; }
+  if (!amount || amount <= 0) { showToast('Enter a valid amount'); return; }
+  const date = dateFromInput(document.getElementById('log-date').value);
+  const tx = { id: 't' + Date.now(), catId, amount, note, date: date.toISOString() };
+  state.transactions.push(tx);
+  save();
+  document.getElementById('log-amount').value = '';
+  document.getElementById('log-note').value = '';
+  document.getElementById('log-date').value = todayStr();
+  view = periodOf(date);
+  histFilter = 'all';
+  renderAll();
+  showToast('Expense added ✓');
+  switchTabById('history');
+}
+
+function saveQuickAdd() {
+  const catId = document.getElementById('log-cat').value;
+  const amount = parseFloat(document.getElementById('log-amount').value);
+  const note = document.getElementById('log-note').value.trim();
+  if (!catId) { showToast('Pick a category'); return; }
+  if (!amount || amount <= 0) { showToast('Enter an amount first'); return; }
+  state.quickAdds.push({ id: 'q' + Date.now(), catId, amount, note });
+  save();
+  renderLog();
+  showToast('Saved as Quick Add ✓');
+}
+
+function quickTap(id) {
+  if (quickEditing) return;
+  const q = state.quickAdds.find(x => x.id === id);
+  const c = q && catById(q.catId);
+  if (!q || !c) return;
+  const tx = { id: 't' + Date.now(), catId: q.catId, amount: q.amount, note: q.note, date: new Date().toISOString() };
+  state.transactions.push(tx);
+  save();
+  renderAll();
+  showToast(`Added ${c.emoji} ${fmt(q.amount)}`, 'Undo', () => {
+    state.transactions = state.transactions.filter(t => t.id !== tx.id);
+    save(); renderAll();
   });
 }
 
-function renderCatSelect() {
-  const sel = document.getElementById('log-cat');
-  sel.innerHTML = state.categories.map(c =>
-    `<option value="${c.id}">${c.emoji} ${c.name}</option>`
-  ).join('');
+function removeQuick(id) {
+  state.quickAdds = state.quickAdds.filter(q => q.id !== id);
+  save();
+  renderLog();
 }
 
+function toggleQuickEdit() {
+  quickEditing = !quickEditing;
+  renderLog();
+}
+
+// ── History ────────────────────────────────────────────────────────────────
 function renderHistory() {
+  const txsMonth = monthTx();
+  const filterEl = document.getElementById('hist-filter');
+  const usedArchived = state.categories.filter(c => c.archived && txsMonth.some(t => t.catId === c.id));
+  if (histFilter !== 'all' && !catById(histFilter)) histFilter = 'all';
+  filterEl.innerHTML = `<option value="all">All categories</option>` + SECTIONS.map(sec => {
+    const list = state.categories.filter(c => c.section === sec.id && (!c.archived || usedArchived.includes(c) || c.id === histFilter));
+    if (!list.length) return '';
+    return `<optgroup label="${sec.label}">${list.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}${c.archived ? ' (deleted)' : ''}</option>`).join('')}</optgroup>`;
+  }).join('');
+  filterEl.value = histFilter;
+
+  const txs = txsMonth
+    .filter(t => histFilter === 'all' || t.catId === histFilter)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  document.getElementById('hist-total').textContent = txs.length
+    ? `${txs.length} expense${txs.length > 1 ? 's' : ''} · ${fmt(sum(txs, t => t.amount))} · ${periodLabel(view.y, view.m)}`
+    : '';
+
   const list = document.getElementById('history-list');
-  if (!state.transactions.length) {
-    list.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>No transactions yet.<br>Log an expense to get started.</p></div>`;
+  if (!txs.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>No expenses${histFilter !== 'all' ? ' in this category' : ''} in ${periodLabel(view.y, view.m)}.<br>Log an expense to get started.</p></div>`;
     return;
   }
-  // Group by date
-  const groups = {};
-  [...state.transactions].reverse().forEach(t => {
-    const d = new Date(t.date).toLocaleDateString('en-US', {weekday:'short',month:'short',day:'numeric'});
-    if (!groups[d]) groups[d] = [];
-    groups[d].push(t);
+  const groups = [];
+  txs.forEach(t => {
+    const key = new Date(t.date).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    let g = groups.find(x => x.key === key);
+    if (!g) { g = { key, items: [] }; groups.push(g); }
+    g.items.push(t);
   });
-  list.innerHTML = Object.entries(groups).map(([date, txs]) =>
-    `<div class="date-group">${date}</div>
+  list.innerHTML = groups.map(g =>
+    `<div class="date-group">${g.key}</div>
      <div class="card">
-       ${txs.map(t => {
-         const cat = state.categories.find(c => c.id === t.catId) || {};
+       ${g.items.map(t => {
+         const cat = catById(t.catId) || {};
          const color = SECTION_COLORS[cat.section] || '#8B95A3';
-         return `<div class="tx-row">
-           <div class="tx-icon" style="background:${color}22;color:${color}">${cat.emoji||'💰'}</div>
+         return `<div class="tx-row" onclick="openTxModal('${t.id}')">
+           <div class="tx-icon" style="background:${color}22;color:${color}">${esc(cat.emoji || '💰')}</div>
            <div class="tx-info">
-             <div class="tx-cat">${cat.name||t.catId}</div>
-             ${t.note ? `<div class="tx-note">${t.note}</div>` : ''}
-             <div class="tx-date">${new Date(t.date).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</div>
+             <div class="tx-cat">${esc(cat.name || 'Unknown category')}</div>
+             ${t.note ? `<div class="tx-note">${esc(t.note)}</div>` : ''}
+             <div class="tx-date">${new Date(t.date).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' })}</div>
            </div>
-           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-             <div class="tx-amount">-${fmt(t.amount)}</div>
-             <div onclick="deleteTransaction('${t.id}')" style="font-size:11px;color:var(--text3);padding:2px 8px;background:var(--surface2);border-radius:6px;cursor:pointer;">Delete</div>
-           </div>
+           <div class="tx-amount">-${fmt(t.amount)}</div>
          </div>`;
        }).join('')}
      </div>`
   ).join('');
 }
 
-function renderSettings() {
-  document.getElementById('set-budget').textContent = fmt(totalBudget());
-  const list = document.getElementById('cat-settings-list');
-  list.innerHTML = state.categories.map(cat =>
-    `<div class="settings-row" onclick="openEditCat('${cat.id}')">
-      <span class="settings-label">${cat.emoji} ${cat.name}</span>
-      <span class="settings-val">${fmt(cat.budget)}</span>
-    </div>`
-  ).join('');
-}
-
-function renderAll() {
-  renderDashboard();
-  renderCatSelect();
+function goHistory(catId) {
+  histFilter = catId;
   renderHistory();
-  renderSettings();
-}
-
-// ── Actions ────────────────────────────────────────────────────────────────
-function logExpense() {
-  const catId = document.getElementById('log-cat').value;
-  const amount = parseFloat(document.getElementById('log-amount').value);
-  const note = document.getElementById('log-note').value.trim();
-  if (!amount || amount <= 0) { showToast('Enter a valid amount'); return; }
-  const tx = { id: Date.now().toString(), catId, amount, note, date: new Date().toISOString() };
-  state.transactions.push(tx);
-  save();
-  document.getElementById('log-amount').value = '';
-  document.getElementById('log-note').value = '';
-  renderAll();
-  showToast('Expense added ✓');
   switchTabById('history');
 }
 
-function deleteTransaction(id) {
-  state.transactions = state.transactions.filter(t => t.id !== id);
-  save();
-  renderAll();
-  showToast('Transaction deleted');
+function openTxModal(id) {
+  const t = state.transactions.find(x => x.id === id);
+  if (!t) return;
+  editingTxId = id;
+  document.getElementById('tx-cat').innerHTML = catOptions(t.catId, t.catId);
+  document.getElementById('tx-amount').value = t.amount;
+  document.getElementById('tx-date').value = localDateStr(new Date(t.date));
+  document.getElementById('tx-note').value = t.note || '';
+  openModal('modal-tx');
 }
 
-function openEditCat(id) {
-  const cat = state.categories.find(c => c.id === id);
-  if (!cat) return;
+function saveTx() {
+  const t = state.transactions.find(x => x.id === editingTxId);
+  if (!t) return;
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  if (!amount || amount <= 0) { showToast('Enter a valid amount'); return; }
+  const date = dateFromInput(document.getElementById('tx-date').value, new Date(t.date));
+  t.catId = document.getElementById('tx-cat').value;
+  t.amount = amount;
+  t.note = document.getElementById('tx-note').value.trim();
+  t.date = date.toISOString();
+  save();
+  closeModal('modal-tx');
+  renderAll();
+  showToast(inMonth(t, view.y, view.m) ? 'Expense updated ✓' : `Moved to ${(p => periodLabel(p.y, p.m))(periodOf(date))}`);
+}
+
+function deleteTx() {
+  const t = state.transactions.find(x => x.id === editingTxId);
+  if (!t) return;
+  state.transactions = state.transactions.filter(x => x.id !== t.id);
+  save();
+  closeModal('modal-tx');
+  renderAll();
+  showToast('Expense deleted', 'Undo', () => { state.transactions.push(t); save(); renderAll(); });
+}
+
+// ── Settings / categories ──────────────────────────────────────────────────
+function renderSettings() {
+  document.getElementById('set-budget').textContent = fmt(totalBudget());
+  const list = document.getElementById('cat-settings-list');
+  list.innerHTML = SECTIONS.map(sec => {
+    const cats = activeCats().filter(c => c.section === sec.id);
+    if (!cats.length) return '';
+    return `<div class="settings-group">${sec.label}</div>` + cats.map(cat =>
+      `<div class="settings-row" onclick="openCatModal('${cat.id}')">
+        <span class="settings-label">${esc(cat.emoji)} ${esc(cat.name)}<span class="type-tag">${TYPES[cat.type].label}</span></span>
+        <span class="settings-val">${fmt(cat.budget)}</span>
+      </div>`).join('');
+  }).join('') + `<div class="add-row" onclick="openCatModal(null)">＋ Add Category</div>`;
+
+  const pr = state.period;
+  document.getElementById('set-period-rule').textContent =
+    pr.mode === 'calendar' ? 'Calendar month (1st to end)'
+    : pr.mode === 'day' ? `Starts on the ${ordinal(pr.day)}`
+    : `Last ${WEEKDAYS[pr.weekday]} payday · ${pr.offset === 0 ? 'starts on payday' : pr.offset === 1 ? 'starts the day after' : `starts ${WEEKDAYS[(pr.weekday + pr.offset) % 7]}`}`;
+  const cp = periodOf(new Date());
+  const cb = periodBounds(cp.y, cp.m);
+  document.getElementById('set-period-now').textContent =
+    `Current: ${periodLabel(cp.y, cp.m)} (${dayDiff(cb.start, cb.end)} days). Next starts ${shortDate(cb.end)}.`;
+
+  // Upcoming paydays
+  const pl = document.getElementById('payday-list');
+  if (pr.mode !== 'payday') { pl.innerHTML = ''; }
+  else {
+    let rows = '<div class="settings-group">Upcoming paydays · tap to change one</div>';
+    for (let i = 1; i <= 6; i++) {
+      const b = new Date(cp.y, cp.m + i, 1);
+      const y = b.getFullYear(), m = b.getMonth();
+      const pd = paydayOf(y, m);
+      const moved = !!state.paydayOverrides[monthKey(y, m)];
+      const hol = !moved && holidayOn(pd);
+      const pb = periodBounds(y, m);
+      rows += `<div class="payday-row" onclick="openPaydayModal(${y}, ${m})">
+        <div class="pd-date">${pd.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year: y !== new Date().getFullYear() ? 'numeric' : undefined })}
+          ${moved ? `<div class="pd-note c-teal">Moved from ${shortDate(normalPayday(y, m))}</div>` : ''}
+          ${hol ? `<div class="pd-note c-amber">⚠️ ${hol}. Pay may come early. Tap to set the real date.</div>` : ''}
+        </div>
+        <div class="pd-range">Budget<br>${shortDate(pb.start)} – ${shortDate(addDays(pb.end, -1))}</div>
+      </div>`;
+    }
+    pl.innerHTML = rows;
+  }
+
+  // Salary vs budget
+  const inc = state.income, diff = inc - totalBudget();
+  document.getElementById('set-income').textContent = inc > 0 ? fmt(inc) : 'Not set';
+  const dl = document.getElementById('set-diff-label'), dv = document.getElementById('set-diff');
+  dl.parentElement.style.display = inc > 0 ? '' : 'none';
+  dl.textContent = diff < 0 ? 'Over your salary by' : 'Left to assign';
+  dv.textContent = fmt(diff);
+  dv.className = 'settings-val ' + (diff < -0.004 ? 'c-red' : Math.abs(diff) < 0.005 ? 'c-teal' : 'c-amber');
+
+  const bs = document.getElementById('backup-status');
+  bs.innerHTML = state.lastBackup
+    ? `Last backup: <b style="color:var(--text)">${new Date(state.lastBackup).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}</b>`
+    : 'No backup yet. Download one regularly, since your data only lives on this device.';
+}
+
+function readPeriodForm() {
+  return {
+    mode: document.getElementById('per-mode').value,
+    weekday: parseInt(document.getElementById('per-weekday').value, 10),
+    offset: parseInt(document.getElementById('per-offset').value, 10) || 0,
+    day: Math.min(Math.max(parseInt(document.getElementById('per-day').value, 10) || 1, 1), 31),
+  };
+}
+
+function openPeriodModal() {
+  const pr = state.period;
+  document.getElementById('per-mode').value = pr.mode;
+  document.getElementById('per-weekday').innerHTML = WEEKDAYS.map((w, i) => `<option value="${i}"${i === pr.weekday ? ' selected' : ''}>Last ${w}</option>`).join('');
+  document.getElementById('per-offset').dataset.value = pr.offset;
+  document.getElementById('per-day').value = pr.day;
+  updatePeriodForm();
+  openModal('modal-period');
+}
+
+function updatePeriodForm() {
+  const mode = document.getElementById('per-mode').value;
+  document.getElementById('per-payday-fields').style.display = mode === 'payday' ? '' : 'none';
+  document.getElementById('per-day-fields').style.display = mode === 'day' ? '' : 'none';
+  const offEl = document.getElementById('per-offset');
+  const wd = parseInt(document.getElementById('per-weekday').value, 10);
+  const keep = offEl.options.length ? offEl.value : offEl.dataset.value || '0';
+  offEl.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i =>
+    `<option value="${i}">${i === 0 ? 'On payday' : i === 1 ? `Day after (${WEEKDAYS[(wd + 1) % 7].slice(0, 3)})` : `${WEEKDAYS[(wd + i) % 7]} (+${i})`}</option>`).join('');
+  offEl.value = keep;
+
+  const draft = readPeriodForm();
+  const cp = periodOf(new Date(), draft);
+  const cur = periodBounds(cp.y, cp.m, draft);
+  const next = periodBounds(cp.y, cp.m + 1, draft);
+  const payLine = mode === 'payday'
+    ? `<span>Paydays: ${shortDate(paydayOf(cp.y, cp.m, draft))} and ${shortDate(paydayOf(cp.y, cp.m + 1, draft))}</span><br>` : '';
+  document.getElementById('per-preview').innerHTML =
+    `${payLine}<b>This ${mode === 'calendar' ? 'month' : 'period'}:</b> ${periodLabel(cp.y, cp.m, draft)} (${dayDiff(cur.start, cur.end)} days)<br>` +
+    `<b>Next:</b> ${periodLabel(cp.y, cp.m + 1, draft)} (${dayDiff(next.start, next.end)} days)`;
+}
+
+function savePeriod() {
+  state.period = readPeriodForm();
+  state.periodConfirmed = true;
+  save();
+  view = periodOf(new Date());
+  chartSel = null;
+  closeModal('modal-period');
+  renderAll();
+  showToast('Budget period updated ✓');
+}
+
+function openIncomeModal() {
+  document.getElementById('income-amount').value = state.income || '';
+  openModal('modal-income');
+}
+function saveIncome() {
+  const v = parseFloat(document.getElementById('income-amount').value);
+  if (isNaN(v) || v < 0) { showToast('Enter a valid amount'); return; }
+  state.income = v;
+  save(); closeModal('modal-income'); renderAll();
+  showToast('Salary updated ✓');
+}
+
+let editingPayday = null;
+function openPaydayModal(y, m) {
+  editingPayday = { y, m };
+  const normal = normalPayday(y, m);
+  const hol = holidayOn(normal);
+  document.getElementById('payday-title').textContent = `Payday for ${monthLabel(y, m)}`;
+  document.getElementById('payday-msg').textContent =
+    `Normally ${normal.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' })}${hol ? ` (${hol})` : ''}. ` +
+    'If you get paid on a different day this time, set it here and the budget periods on either side will adjust.';
+  document.getElementById('payday-date').value = localDateStr(paydayOf(y, m));
+  document.getElementById('payday-reset').style.display = state.paydayOverrides[monthKey(y, m)] ? '' : 'none';
+  openModal('modal-payday');
+}
+function savePayday() {
+  const { y, m } = editingPayday;
+  const val = document.getElementById('payday-date').value;
+  if (!val) { showToast('Pick a date'); return; }
+  const d = dateFromInput(val);
+  const normal = normalPayday(y, m);
+  if (Math.abs(dayDiff(normal, d)) > 14) { showToast('Pick a date within 2 weeks of the normal payday'); return; }
+  const key = monthKey(y, m);
+  if (dayDiff(normal, d) === 0) delete state.paydayOverrides[key];
+  else state.paydayOverrides[key] = val;
+  save(); closeModal('modal-payday'); view = periodOf(new Date()); renderAll();
+  showToast('Payday updated ✓');
+}
+function resetPayday() {
+  delete state.paydayOverrides[monthKey(editingPayday.y, editingPayday.m)];
+  save(); closeModal('modal-payday'); view = periodOf(new Date()); renderAll();
+  showToast('Back to the normal payday');
+}
+
+function openCatModal(id) {
   editingCatId = id;
-  document.getElementById('modal-cat-title').textContent = `${cat.emoji} ${cat.name}`;
-  document.getElementById('modal-cat-amount').value = cat.budget;
+  const c = id ? catById(id) : { name:'', emoji:'💰', section:'needs', type:'spend', budget:0, owed:0 };
+  if (!c) return;
+  document.getElementById('cat-modal-title').textContent = id ? 'Edit Category' : 'New Category';
+  document.getElementById('cat-name').value = c.name;
+  document.getElementById('cat-emoji').value = c.emoji;
+  document.getElementById('cat-section').innerHTML = SECTIONS.map(s => `<option value="${s.id}"${s.id === c.section ? ' selected' : ''}>${s.label}</option>`).join('');
+  document.getElementById('cat-type').innerHTML = Object.entries(TYPES).map(([k, v]) => `<option value="${k}"${k === c.type ? ' selected' : ''}>${v.label}</option>`).join('');
+  document.getElementById('cat-budget').value = id ? c.budget : '';
+  document.getElementById('cat-owed').value = c.owed || '';
+  document.getElementById('cat-delete-btn').style.display = id ? '' : 'none';
+  updateCatTypeFields();
   openModal('modal-cat');
 }
 
-function saveCatBudget() {
-  const val = parseFloat(document.getElementById('modal-cat-amount').value);
-  if (isNaN(val) || val < 0) { showToast('Invalid amount'); return; }
-  const cat = state.categories.find(c => c.id === editingCatId);
-  if (cat) { cat.budget = val; save(); renderAll(); }
+function updateCatTypeFields() {
+  const type = document.getElementById('cat-type').value;
+  document.getElementById('cat-type-help').textContent = TYPES[type].help;
+  document.getElementById('debt-fields').style.display = type === 'debt' ? '' : 'none';
+}
+
+function saveCat() {
+  const name = document.getElementById('cat-name').value.trim();
+  if (!name) { showToast('Give the category a name'); return; }
+  const budget = parseFloat(document.getElementById('cat-budget').value);
+  if (isNaN(budget) || budget < 0) { showToast('Enter a monthly budget (0 is fine)'); return; }
+  const data = {
+    name,
+    emoji: document.getElementById('cat-emoji').value.trim() || '💰',
+    section: document.getElementById('cat-section').value,
+    type: document.getElementById('cat-type').value,
+    budget,
+    owed: Math.max(num(document.getElementById('cat-owed').value), 0),
+  };
+  if (editingCatId) {
+    Object.assign(catById(editingCatId), data);
+  } else {
+    state.categories.push({ id: 'c' + Date.now(), archived:false, ...data });
+  }
+  save();
   closeModal('modal-cat');
-  showToast('Budget updated ✓');
+  renderAll();
+  showToast(editingCatId ? 'Category updated ✓' : 'Category added ✓');
 }
 
-function openEditBudget() {
-  document.getElementById('modal-budget-amount').value = totalBudget();
-  openModal('modal-budget');
-}
-
-function saveBudget() {
-  closeModal('modal-budget');
-  showToast('Edit individual categories below');
-}
-
-function openCatDetail(id) {
-  openEditCat(id);
+function deleteCat() {
+  const c = catById(editingCatId);
+  if (!c) return;
+  const count = state.transactions.filter(t => t.catId === c.id).length;
+  closeModal('modal-cat');
+  confirmAction(
+    `Delete ${c.name}?`,
+    count
+      ? `It will disappear from your budget. Its ${count} past expense${count > 1 ? 's' : ''} will stay in History and in your backups.`
+      : 'It will be removed from your budget.',
+    'Delete',
+    () => {
+      if (count) c.archived = true;
+      else state.categories = state.categories.filter(x => x.id !== c.id);
+      state.quickAdds = state.quickAdds.filter(q => q.catId !== c.id);
+      if (histFilter === c.id) histFilter = 'all';
+      save(); renderAll();
+      showToast('Category deleted');
+    }
+  );
 }
 
 function confirmReset() {
-  document.getElementById('modal-confirm-title').textContent = 'Reset Transactions?';
-  document.getElementById('modal-confirm-msg').textContent = 'This will delete all logged expenses. Your budget amounts will stay the same.';
-  document.getElementById('modal-confirm-btn').onclick = () => { state.transactions = []; save(); renderAll(); closeModal('modal-confirm'); showToast('Transactions cleared'); };
-  openModal('modal-confirm');
+  confirmAction('Reset Transactions?',
+    'This deletes every logged expense, including debt payments. Budgets and categories stay. Download a backup first if you might want them back.',
+    'Reset', () => { state.transactions = []; save(); renderAll(); showToast('Transactions cleared'); });
 }
 
 function confirmResetAll() {
-  document.getElementById('modal-confirm-title').textContent = 'Reset Everything?';
-  document.getElementById('modal-confirm-msg').textContent = 'This will reset all budget amounts and delete all transactions back to defaults.';
-  document.getElementById('modal-confirm-btn').onclick = () => {
-    state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
-    state.transactions = [];
-    save(); renderAll(); closeModal('modal-confirm'); showToast('Reset to defaults');
+  confirmAction('Reset Everything?',
+    'This resets categories, budgets, debt, quick adds and deletes all expenses. Download a backup first if you might want them back.',
+    'Reset', () => {
+      const lb = state.lastBackup;
+      state = freshState(); state.lastBackup = lb;
+      save(); renderAll(); showToast('Reset to defaults');
+    });
+}
+
+// ── Backup / export ────────────────────────────────────────────────────────
+async function download(name, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (isMobile && navigator.canShare) {
+    try {
+      const file = new File([blob], name, { type: mime });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+        return true;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return true;
+}
+
+async function exportBackup() {
+  const payload = { app: 'budget-tracker', version: 2, exportedAt: new Date().toISOString(), data: state };
+  const ok = await download(`budget-backup-${todayStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+  if (ok) {
+    state.lastBackup = new Date().toISOString();
+    save(); renderAll();
+    showToast('Backup saved ✓');
+  }
+}
+
+function exportCSV() {
+  if (!state.transactions.length) { showToast('No expenses to export yet'); return; }
+  const cell = v => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const rows = [['Date', 'Time', 'Budget Period', 'Category', 'Section', 'Type', 'Amount', 'Note']];
+  [...state.transactions].sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(t => {
+    const d = new Date(t.date);
+    const c = catById(t.catId) || {};
+    const sec = SECTIONS.find(s => s.id === c.section);
+    const pp = periodOf(d);
+    rows.push([localDateStr(d), d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' }), periodLabel(pp.y, pp.m), c.name || t.catId,
+      sec ? sec.label : '', TYPES[c.type] ? TYPES[c.type].label : '', t.amount.toFixed(2), t.note]);
+  });
+  const csv = '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+  download(`budget-expenses-${todayStr()}.csv`, csv, 'text/csv');
+}
+
+function restoreFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try {
+      const parsed = JSON.parse(reader.result);
+      data = parsed.data || parsed;
+      if (!Array.isArray(data.categories) || !Array.isArray(data.transactions)) throw new Error('bad');
+    } catch (e) {
+      showToast('That file isn\'t a budget backup');
+      return;
+    }
+    const when = (JSON.parse(reader.result).exportedAt);
+    confirmAction('Restore this backup?',
+      `This replaces everything on this device with the backup${when ? ` from ${new Date(when).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}` : ''} (${data.transactions.length} expenses, ${data.categories.filter(c => !c.archived).length} categories).`,
+      'Restore', () => {
+        state = migrate(data);
+        if (when) state.lastBackup = when;
+        save(); renderAll(); showToast('Backup restored ✓');
+      });
   };
-  openModal('modal-confirm');
+  reader.readAsText(file);
+}
+
+// ── Render all ─────────────────────────────────────────────────────────────
+function renderAll() {
+  renderHeader();
+  renderDashboard();
+  renderLog();
+  renderHistory();
+  renderSettings();
 }
 
 // ── Tabs ───────────────────────────────────────────────────────────────────
@@ -584,27 +1566,49 @@ function switchTab(name, el) {
   document.getElementById('page-' + name).classList.add('active');
   el.classList.add('active');
   document.getElementById('content').scrollTop = 0;
+  if (name !== 'log' && quickEditing) { quickEditing = false; renderLog(); }
 }
+function switchTabById(name) { switchTab(name, document.getElementById('tab-' + name)); }
 
-function switchTabById(name) {
-  switchTab(name, document.getElementById('tab-' + name));
-}
-
-// ── Modal ──────────────────────────────────────────────────────────────────
+// ── Modals ─────────────────────────────────────────────────────────────────
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function confirmAction(title, msg, btnLabel, fn) {
+  document.getElementById('modal-confirm-title').textContent = title;
+  document.getElementById('modal-confirm-msg').textContent = msg;
+  const btn = document.getElementById('modal-confirm-btn');
+  btn.textContent = btnLabel;
+  btn.onclick = () => { closeModal('modal-confirm'); fn(); };
+  openModal('modal-confirm');
+}
 
 // ── Toast ──────────────────────────────────────────────────────────────────
-function showToast(msg) {
+let toastTimer;
+function hideToast() { document.getElementById('toast').classList.remove('show'); }
+function showToast(msg, actionLabel, action) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
+  t.innerHTML = `<span>${esc(msg)}</span>` + (action ? `<button id="toast-btn">${esc(actionLabel)}</button>` : '');
+  t.classList.toggle('has-action', !!action);
+  if (action) document.getElementById('toast-btn').onclick = () => { action(); hideToast(); };
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, action ? 4500 : 2200);
 }
 
 // ── Init ───────────────────────────────────────────────────────────────────
 load();
+view = periodOf(new Date());
 renderAll();
+// Refresh "today" if the app is left open past midnight
+let lastPeriodIdx = anchorIdx(view);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  // If a new period started while the app was open in the background, jump to it
+  const cur = anchorIdx(periodOf(new Date()));
+  if (cur !== lastPeriodIdx && anchorIdx(view) === lastPeriodIdx) view = periodOf(new Date());
+  lastPeriodIdx = cur;
+  renderAll();
+});
 </script>
 </body>
 </html>
