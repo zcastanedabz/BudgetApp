@@ -115,13 +115,13 @@
   .field-help { font-size: 12px; color: var(--text3); margin-top: 6px; line-height: 1.4; }
   .field-row { display: flex; gap: 10px; }
   .field-row > .field-group { flex: 1; min-width: 0; }
-  select, input[type=number], input[type=text], input[type=date], textarea {
+  select, input[type=number], input[type=text], input[type=date], input[type=time], textarea {
     width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
     color: var(--text); font-size: 16px; padding: 12px 14px; outline: none; -webkit-appearance: none; appearance: none;
     font-family: inherit;
   }
-  input[type=date] { display: block; min-height: 48px; color-scheme: dark; }
-  input[type=date]::-webkit-date-and-time-value { text-align: left; }
+  input[type=date], input[type=time] { display: block; min-height: 48px; color-scheme: dark; }
+  input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value { text-align: left; }
   select:focus, input:focus, textarea:focus { border-color: var(--teal); }
   textarea { resize: none; min-height: 72px; font-size: 15px; }
   .btn { display: block; width: 100%; padding: 15px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
@@ -142,6 +142,61 @@
   .chips.editing .chip { border-style: dashed; }
   .hint { font-size: 13px; color: var(--text2); padding: 0 16px 14px; line-height: 1.4; }
 
+  /* Step-by-step log */
+  .step-dots { display: flex; gap: 6px; justify-content: center; padding: 2px 0 14px; }
+  .step-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--border); transition: all 0.2s; }
+  .step-dots i.on { width: 18px; background: var(--teal); }
+  .step-q { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 14px; }
+  .amount-big { display: flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 4px 16px; margin-bottom: 14px; }
+  .amount-big:focus-within { border-color: var(--teal); }
+  .amount-big span { font-size: 30px; color: var(--text2); font-weight: 600; }
+  .amount-big input[type=number] { background: none; border: none; font-size: 34px; font-weight: 700; padding: 8px 0; }
+  .step-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .back-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; flex-shrink: 0; }
+  .draft-sum { flex: 1; min-width: 0; text-align: right; font-size: 12px; color: var(--text2); line-height: 1.4; }
+  .draft-sum b { color: var(--text); font-size: 16px; }
+  .amount-big input::-webkit-outer-spin-button, .amount-big input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .amount-big input[type=number] { -moz-appearance: textfield; }
+  .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .cat-tile { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--sec); border-radius: 12px; padding: 7px 4px 6px; text-align: center; cursor: pointer; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  #log-step-2 .section-label { padding: 10px 4px 5px; }
+  #log-step-2 .step-q { margin-bottom: 6px; }
+  #log-step-2 .step-top { margin-bottom: 8px; }
+  .cat-tile:active { background: var(--surface2); }
+  .cat-tile.sel { border-color: var(--teal); background: var(--teal-dim); }
+  .cat-tile .e { font-size: 19px; line-height: 1; }
+  .cat-tile .n { font-size: 11.5px; font-weight: 500; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .fav-toggle { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; cursor: pointer; font-size: 15px; user-select: none; -webkit-user-select: none; }
+  .fav-toggle .star { font-size: 22px; filter: grayscale(1); opacity: 0.45; transition: all 0.15s; }
+  .fav-toggle .sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .fav-toggle.on { border-color: var(--amber); background: var(--amber-dim); }
+  .fav-toggle.on .star { filter: none; opacity: 1; }
+  .keypad-form { padding-top: 14px; }
+  .amount-display { text-align: center; font-size: 46px; font-weight: 700; letter-spacing: -1px; padding: 4px 0 2px; white-space: nowrap; }
+  .amount-display .cur { color: var(--text2); font-size: 30px; margin-right: 4px; vertical-align: 8px; }
+  .amount-display.empty .val { color: var(--text3); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+  .key { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; height: 54px; font-size: 24px; font-weight: 500; color: var(--text); font-family: inherit; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .key:active { background: var(--teal-dim); border-color: var(--teal); }
+  .key.fn { color: var(--text2); font-size: 22px; }
+  .fav-card .chips { flex-wrap: nowrap; overflow-x: auto; padding-top: 10px; margin-top: -10px; scrollbar-width: none; }
+  .fav-card .chips::-webkit-scrollbar { display: none; }
+  .fav-card .chip { white-space: nowrap; flex-shrink: 0; }
+  .day-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .day-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 14px; cursor: pointer; touch-action: manipulation; }
+  .day-tile:active { background: var(--surface2); }
+  .day-tile.sel { border-color: var(--teal); background: var(--teal-dim); }
+  .day-tile .t { font-size: 16px; font-weight: 600; }
+  .day-tile .s { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .cat-tile, .chip, .back-btn, .fav-toggle { touch-action: manipulation; }
+  .sum-amt { font-size: 36px; font-weight: 700; text-align: center; padding: 18px 16px 14px; letter-spacing: -0.5px; cursor: pointer; }
+  .sum-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-top: 1px solid var(--border); cursor: pointer; font-size: 15px; }
+  .sum-row:active { background: var(--surface2); }
+  .sum-row .k { color: var(--text2); width: 72px; flex-shrink: 0; font-size: 13px; }
+  .sum-row .v { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sum-row .chg { color: var(--teal); font-size: 13px; font-weight: 500; flex-shrink: 0; }
+  .month-today { background: var(--teal-dim); color: var(--teal); border: none; border-radius: 8px; font-size: 11px; font-weight: 600; padding: 3px 8px; margin-left: 2px; font-family: inherit; cursor: pointer; }
+
   /* History */
   .filter-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
   .month-total { font-size: 13px; color: var(--text2); padding: 10px 4px 0; }
@@ -157,6 +212,29 @@
   .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
   .empty-state p { font-size: 14px; line-height: 1.5; }
   .date-group { font-size: 12px; color: var(--text2); padding: 12px 4px 6px; font-weight: 600; }
+  .search-wrap { position: relative; margin-top: 8px; }
+  .search-wrap input[type=search] { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 16px; padding: 11px 40px 11px 38px; outline: none; -webkit-appearance: none; appearance: none; font-family: inherit; }
+  .search-wrap input[type=search]:focus { border-color: var(--teal); }
+  .search-wrap input[type=search]::-webkit-search-cancel-button { display: none; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: 0.6; pointer-events: none; }
+  .search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 15px; border: none; background: var(--border); color: var(--text); font-size: 18px; line-height: 30px; cursor: pointer; display: none; font-family: inherit; }
+  .tx-cat { display: flex; align-items: center; min-width: 0; }
+  .tx-cat .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .split-row input::-webkit-outer-spin-button, .split-row input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .split-row input[type=number] { -moz-appearance: textfield; }
+  .split-tag { white-space: nowrap; flex-shrink: 0;  font-size: 11px; color: var(--blue); background: rgba(79,158,255,0.12); border-radius: 6px; padding: 2px 6px; margin-left: 6px; vertical-align: 1px; font-weight: 500; }
+  mark { background: rgba(255,176,32,0.3); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+  /* Split */
+  .split-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .split-row select { flex: 1; min-width: 0; padding: 11px 10px; font-size: 15px; }
+  .split-row .amount-row { flex: 0 0 116px; gap: 4px; }
+  .split-row .amount-row .currency { font-size: 16px; padding-left: 0; }
+  .split-row input[type=number] { padding: 11px 10px; font-size: 16px; }
+  .split-del { flex-shrink: 0; width: 34px; height: 34px; border-radius: 17px; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); font-size: 18px; cursor: pointer; font-family: inherit; }
+  .split-del:disabled { opacity: 0.3; cursor: default; }
+  .split-status { font-size: 14px; padding: 10px 12px; border-radius: 10px; background: var(--surface2); margin: 4px 0 4px; text-align: center; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
 
   /* Settings */
   .settings-row { display: flex; align-items: center; padding: 13px 16px; border-top: 1px solid var(--border); gap: 12px; cursor: pointer; }
@@ -217,6 +295,7 @@
           <button class="month-btn" onclick="changeMonth(-1)" aria-label="Previous month">‹</button>
           <span id="header-month">Loading...</span>
           <button class="month-btn" id="month-next" onclick="changeMonth(1)" aria-label="Next month">›</button>
+          <button class="month-today" id="month-today" onclick="goToday()">Today</button>
         </div>
       </div>
       <div class="budget-pill" id="header-pill">$0</div>
@@ -258,48 +337,109 @@
 
     <!-- LOG EXPENSE -->
     <div class="page" id="page-log">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Quick Add</span>
-          <span class="card-action" id="quick-edit-btn" onclick="toggleQuickEdit()">Edit</span>
+      <div class="step-dots" id="step-dots"><i></i><i></i><i></i><i></i></div>
+
+      <!-- Step 1: favorites + amount on the built-in keypad -->
+      <div id="log-step-1">
+        <div class="card fav-card">
+          <div class="card-header">
+            <span class="card-title">⭐ Favorites</span>
+            <span class="card-action" id="quick-edit-btn" onclick="toggleQuickEdit()">Edit</span>
+          </div>
+          <div class="chips" id="quick-chips"></div>
+          <div class="hint" id="quick-hint">No favorites yet. On the last step, turn on <b>Save as favorite</b> and it will show up here. Then logging it again is one tap.</div>
         </div>
-        <div class="chips" id="quick-chips"></div>
-        <div class="hint" id="quick-hint">Fill in an expense you log often below, then tap <b>Save as Quick Add</b>. Next time it's one tap.</div>
+
+        <div class="card">
+          <div class="log-form keypad-form">
+            <div class="step-q" style="text-align:center;margin-bottom:0">How much did you spend?</div>
+            <div class="amount-display" id="amount-display"><span class="cur">$</span><span class="val">0</span></div>
+            <div class="keypad" id="keypad">
+              <button class="key" onclick="pressKey('1')">1</button>
+              <button class="key" onclick="pressKey('2')">2</button>
+              <button class="key" onclick="pressKey('3')">3</button>
+              <button class="key" onclick="pressKey('4')">4</button>
+              <button class="key" onclick="pressKey('5')">5</button>
+              <button class="key" onclick="pressKey('6')">6</button>
+              <button class="key" onclick="pressKey('7')">7</button>
+              <button class="key" onclick="pressKey('8')">8</button>
+              <button class="key" onclick="pressKey('9')">9</button>
+              <button class="key fn" style="font-size:34px;line-height:1" onclick="pressKey('.')">.</button>
+              <button class="key" onclick="pressKey('0')">0</button>
+              <button class="key fn" onclick="pressKey('del')" aria-label="Delete">⌫</button>
+            </div>
+            <button class="btn btn-primary" onclick="logNext()">Next</button>
+          </div>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="log-form">
-          <div class="field-group">
-            <div class="field-label">Category</div>
-            <select id="log-cat"></select>
-          </div>
-          <div class="field-row">
-            <div class="field-group">
-              <div class="field-label">Amount</div>
-              <div class="amount-row">
-                <span class="currency">$</span>
-                <input type="number" id="log-amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+      <!-- Step 2: date -->
+      <div id="log-step-2" style="display:none">
+        <div class="step-top">
+          <button class="back-btn" onclick="logBack()">‹ Back</button>
+          <div class="draft-sum" id="draft-sum-2"></div>
+        </div>
+        <div class="step-q">When was it?</div>
+        <div class="day-grid" id="day-grid"></div>
+        <div class="card" style="margin-top:12px">
+          <div class="log-form">
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">Other date</div>
+                <input type="date" id="log-date" onchange="logDateStr=this.value; renderLog()">
+              </div>
+              <div class="field-group">
+                <div class="field-label">Time</div>
+                <input type="time" id="log-time">
               </div>
             </div>
+            <button class="btn btn-primary" onclick="dateNext()">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: category -->
+      <div id="log-step-3" style="display:none">
+        <div class="step-top">
+          <button class="back-btn" onclick="logBack()">‹ Back</button>
+          <div class="draft-sum" id="draft-sum-3"></div>
+        </div>
+        <div class="step-q">Which category?</div>
+        <div id="cat-grid"></div>
+      </div>
+
+      <!-- Step 4: confirm and add -->
+      <div id="log-step-4" style="display:none">
+        <div class="step-top">
+          <button class="back-btn" onclick="logBack()">‹ Back</button>
+        </div>
+        <div class="card" id="log-summary"></div>
+        <div class="card">
+          <div class="log-form">
             <div class="field-group">
-              <div class="field-label">Date</div>
-              <input type="date" id="log-date">
+              <div class="field-label">What was it for? (optional)</div>
+              <input type="text" id="log-note" placeholder="e.g. Weekly groceries" enterkeyhint="done">
             </div>
+            <div class="fav-toggle" id="fav-toggle" onclick="toggleFav()">
+              <span class="star">⭐</span>
+              <div><div>Save as favorite</div><div class="sub">Shows on the first Log screen for one-tap logging</div></div>
+            </div>
+            <button class="btn btn-primary" onclick="logExpense()">Add Expense</button>
+            <button class="btn btn-ghost" onclick="splitFromLog()">✂️ Split between categories</button>
           </div>
-          <div class="field-group">
-            <div class="field-label">Note (optional)</div>
-            <textarea id="log-note" placeholder="What was this for?"></textarea>
-          </div>
-          <button class="btn btn-primary" onclick="logExpense()">Add Expense</button>
-          <button class="btn btn-ghost" onclick="saveQuickAdd()">Save as Quick Add</button>
         </div>
       </div>
     </div>
-
     <!-- HISTORY -->
     <div class="page" id="page-history">
       <div class="filter-bar">
         <select id="hist-filter" onchange="histFilter=this.value; renderHistory()"></select>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="hist-search" placeholder="Search notes, categories or amounts" autocomplete="off" enterkeyhint="search"
+          oninput="histSearch=this.value; renderHistory()" onkeydown="if(event.key==='Enter')this.blur()">
+        <button class="search-clear" id="search-clear" onclick="clearSearch()" aria-label="Clear search">×</button>
       </div>
       <div class="month-total" id="hist-total"></div>
       <div id="history-list"></div>
@@ -388,17 +528,21 @@
       <div class="field-label">Category</div>
       <select id="tx-cat"></select>
     </div>
-    <div class="field-row">
-      <div class="field-group">
-        <div class="field-label">Amount</div>
-        <div class="amount-row">
-          <span class="currency">$</span>
-          <input type="number" id="tx-amount" min="0" step="0.01" inputmode="decimal">
-        </div>
+    <div class="field-group">
+      <div class="field-label">Amount</div>
+      <div class="amount-row">
+        <span class="currency">$</span>
+        <input type="number" id="tx-amount" min="0" step="0.01" inputmode="decimal">
       </div>
+    </div>
+    <div class="field-row">
       <div class="field-group">
         <div class="field-label">Date</div>
         <input type="date" id="tx-date">
+      </div>
+      <div class="field-group">
+        <div class="field-label">Time</div>
+        <input type="time" id="tx-time">
       </div>
     </div>
     <div class="field-group">
@@ -409,7 +553,24 @@
       <button class="btn btn-ghost" onclick="closeModal('modal-tx')">Cancel</button>
       <button class="btn btn-primary" onclick="saveTx()">Save</button>
     </div>
+    <button class="btn btn-ghost" onclick="splitFromTx()">✂️ Split this expense</button>
     <button class="btn btn-danger" onclick="deleteTx()">Delete Expense</button>
+  </div>
+</div>
+
+<!-- Split expense modal -->
+<div class="modal-overlay" id="modal-split" onclick="closeModal('modal-split')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="split-title">Split expense</div>
+    <p style="color:var(--text2);font-size:13px;line-height:1.5;margin:-10px 0 16px;">Divide it between categories. Each part is saved as its own expense, with the same date and note.</p>
+    <div id="split-rows"></div>
+    <div class="add-row" style="border:none;padding:6px 2px 12px" onclick="addSplitRow()">＋ Add another category</div>
+    <div class="split-status" id="split-status"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-split')">Cancel</button>
+      <button class="btn btn-primary" id="split-save" onclick="saveSplit()">Save split</button>
+    </div>
   </div>
 </div>
 
@@ -645,6 +806,21 @@ function dateFromInput(val, keep) {
   return new Date(y, m - 1, d, 12, 0, 0);
 }
 
+const timeStr = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function dateTimeFromInputs(dateVal, timeVal) {
+  if (!dateVal) return new Date();
+  const [y, m, d] = dateVal.split('-').map(Number);
+  const [hh, mm] = (timeVal || '12:00').split(':').map(Number);
+  return new Date(y, m - 1, d, hh || 0, mm || 0, 0);
+}
+function whenLabel(d) {
+  const t = d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+  const diff = dayDiff(new Date(), d);
+  if (diff === 0) return `Today, ${t}`;
+  if (diff === -1) return `Yesterday, ${t}`;
+  return `${d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' })}, ${t}`;
+}
+
 const catById = id => state.categories.find(c => c.id === id);
 const activeCats = () => state.categories.filter(c => !c.archived);
 
@@ -791,7 +967,8 @@ function migrate(s) {
   });
   out.transactions = out.transactions
     .filter(t => t && t.catId != null && !isNaN(parseFloat(t.amount)) && !isNaN(new Date(t.date)))
-    .map(t => ({ id: safeId(t.id), catId: safeId(t.catId), amount: num(t.amount), note: String(t.note || ''), date: new Date(t.date).toISOString() }));
+    .map(t => ({ id: safeId(t.id), catId: safeId(t.catId), amount: num(t.amount), note: String(t.note || ''), date: new Date(t.date).toISOString(),
+      ...(t.splitId ? { splitId: safeId(t.splitId) } : {}) }));
   out.quickAdds = out.quickAdds
     .filter(q => q && q.catId != null && num(q.amount) > 0)
     .map(q => ({ id: safeId(q.id), catId: safeId(q.catId), amount: num(q.amount), note: String(q.note || '') }));
@@ -809,14 +986,18 @@ function load() {
 // ── Render: header ─────────────────────────────────────────────────────────
 function renderHeader() {
   document.getElementById('header-month').textContent = periodLabel(view.y, view.m);
-  document.getElementById('month-next').disabled = anchorIdx(view) >= anchorIdx(periodOf(new Date()));
+  document.getElementById('month-today').style.display = anchorIdx(view) === anchorIdx(periodOf(new Date())) ? 'none' : '';
   document.getElementById('header-pill').textContent = fmt(totalBudget());
 }
 
 function changeMonth(delta) {
   const d = new Date(view.y, view.m + delta, 1);
-  if (anchorIdx({ y: d.getFullYear(), m: d.getMonth() }) > anchorIdx(periodOf(new Date()))) return;
   view = { y: d.getFullYear(), m: d.getMonth() };
+  chartSel = null;
+  renderAll();
+}
+function goToday() {
+  view = periodOf(new Date());
   chartSel = null;
   renderAll();
 }
@@ -873,6 +1054,9 @@ function renderDashboard() {
     }
   } else if (ti.past) {
     pace = `${unitWord() === 'month' ? 'Month' : 'Period'} closed · ${balance >= 0 ? `<span class="c-teal">${fmt(balance)} under budget</span>` : `<span class="c-red">${fmt(-balance)} over budget</span>`}`;
+  } else {
+    const days = dayDiff(new Date(), ti.start);
+    pace = `Upcoming · starts ${shortDate(ti.start)} (${days === 1 ? 'tomorrow' : `in ${days} days`}) · ${ti.dim} days long`;
   }
   const paceEl = document.getElementById('pace-line');
   paceEl.innerHTML = pace;
@@ -1055,13 +1239,88 @@ function catOptions(selected, includeId) {
   return out;
 }
 
+let logStep = 1;
+let logAmountStr = '';
+let logDateStr = '';
+let logCatId = null;
+let logFav = false;
+
+function resetLogTime() {
+  const n = new Date();
+  logDateStr = localDateStr(n);
+  document.getElementById('log-date').value = logDateStr;
+  document.getElementById('log-time').value = timeStr(n);
+}
+function logDraftDate() {
+  return dateTimeFromInputs(logDateStr || todayStr(), document.getElementById('log-time').value);
+}
+function logAmount() { return parseFloat(logAmountStr) || 0; }
+function amountDisplay(s) {
+  if (!s) return '0';
+  const [i, d] = s.split('.');
+  const int = Number(i || '0').toLocaleString('en-US');
+  return d === undefined ? int : `${int}.${d}`;
+}
+
+// Built-in number pad
+function pressKey(k) {
+  let s = logAmountStr;
+  if (k === 'del') s = s.slice(0, -1);
+  else if (k === '.') { if (s.includes('.')) return; s = (s || '0') + '.'; }
+  else {
+    if (s.includes('.')) { if (s.split('.')[1].length >= 2) return; s += k; }
+    else if (s === '0') s = k;
+    else { if (s.length >= 6) return; s += k; }
+  }
+  logAmountStr = s;
+  renderAmount();
+}
+function renderAmount() {
+  const el = document.getElementById('amount-display');
+  el.querySelector('.val').textContent = amountDisplay(logAmountStr);
+  el.classList.toggle('empty', !logAmount());
+}
+
 function renderLog() {
-  const sel = document.getElementById('log-cat');
-  const prev = sel.value;
-  sel.innerHTML = catOptions(prev);
-  if (!sel.value && sel.options.length) sel.selectedIndex = 0;
-  const dateEl = document.getElementById('log-date');
-  if (!dateEl.value) dateEl.value = todayStr();
+  if (!logDateStr) resetLogTime();
+  if (logCatId && !(catById(logCatId) && !catById(logCatId).archived)) { logCatId = null; if (logStep === 4) logStep = 3; }
+
+  [1, 2, 3, 4].forEach(i => { document.getElementById('log-step-' + i).style.display = logStep === i ? '' : 'none'; });
+  document.querySelectorAll('#step-dots i').forEach((el, i) => el.classList.toggle('on', i + 1 === logStep));
+  renderAmount();
+
+  const amt = fmt(logAmount());
+  const when = whenLabel(logDraftDate());
+  const cat = catById(logCatId);
+
+  // Step 2: the last 6 days as one-tap buttons
+  document.getElementById('draft-sum-2').innerHTML = `<b>${amt}</b>`;
+  document.getElementById('log-date').value = logDateStr;
+  const today = new Date();
+  document.getElementById('day-grid').innerHTML = [0, 1, 2, 3, 4, 5].map(i => {
+    const d = addDays(today, -i);
+    const ds = localDateStr(d);
+    const top = i === 0 ? 'Today' : i === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', { weekday:'long' });
+    return `<div class="day-tile${ds === logDateStr ? ' sel' : ''}" onclick="pickDay('${ds}')"><div class="t">${top}</div><div class="s">${shortDate(d)}</div></div>`;
+  }).join('');
+
+  // Step 3: categories
+  document.getElementById('draft-sum-3').innerHTML = `<b>${amt}</b><br>${esc(when)}`;
+  document.getElementById('cat-grid').innerHTML = SECTIONS.map(sec => {
+    const list = activeCats().filter(c => c.section === sec.id);
+    if (!list.length) return '';
+    return `<div class="section-label">${sec.label}</div><div class="cat-grid">${list.map(c =>
+      `<div class="cat-tile${c.id === logCatId ? ' sel' : ''}" style="--sec:${SECTION_COLORS[c.section]}" onclick="pickCat('${c.id}')">
+        <div class="e">${esc(c.emoji)}</div><div class="n">${esc(c.name)}</div>
+      </div>`).join('')}</div>`;
+  }).join('');
+
+  // Step 4: summary, each line jumps back to its step
+  document.getElementById('log-summary').innerHTML = `
+    <div class="sum-amt" onclick="goStep(1)">${amt}</div>
+    <div class="sum-row" onclick="goStep(2)"><span class="k">When</span><span class="v">${esc(when)}</span><span class="chg">Change</span></div>
+    <div class="sum-row" onclick="goStep(3)"><span class="k">Category</span><span class="v">${cat ? esc(cat.emoji + ' ' + cat.name) : '—'}</span><span class="chg">Change</span></div>`;
+  document.getElementById('fav-toggle').classList.toggle('on', logFav);
 
   const chipsEl = document.getElementById('quick-chips');
   const qa = state.quickAdds.filter(q => { const c = catById(q.catId); return c && !c.archived; });
@@ -1078,38 +1337,184 @@ function renderLog() {
   editBtn.textContent = quickEditing ? 'Done' : 'Edit';
 }
 
-function logExpense() {
-  const catId = document.getElementById('log-cat').value;
-  const amount = parseFloat(document.getElementById('log-amount').value);
-  const note = document.getElementById('log-note').value.trim();
-  if (!catId) { showToast('Pick a category'); return; }
-  if (!amount || amount <= 0) { showToast('Enter a valid amount'); return; }
-  const date = dateFromInput(document.getElementById('log-date').value);
-  const tx = { id: 't' + Date.now(), catId, amount, note, date: date.toISOString() };
-  state.transactions.push(tx);
-  save();
-  document.getElementById('log-amount').value = '';
+function goStep(n) {
+  logStep = n;
+  renderLog();
+  document.getElementById('content').scrollTop = 0;
+}
+function logNext() {
+  if (!logAmount()) { showToast('Enter how much you spent'); return; }
+  goStep(2);
+}
+function pickDay(ds) { logDateStr = ds; goStep(3); }
+function dateNext() {
+  const v = document.getElementById('log-date').value;
+  if (!v) { showToast('Pick a date'); return; }
+  logDateStr = v;
+  goStep(3);
+}
+function pickCat(id) { logCatId = id; goStep(4); }
+function logBack() { goStep(Math.max(1, logStep - 1)); }
+function toggleFav() { logFav = !logFav; renderLog(); }
+function resetLog() {
+  logStep = 1; logCatId = null; logFav = false; logAmountStr = '';
   document.getElementById('log-note').value = '';
-  document.getElementById('log-date').value = todayStr();
+  resetLogTime();
+}
+
+function logExpense() {
+  const catId = logCatId;
+  const amount = Math.round(logAmount() * 100) / 100;
+  const note = document.getElementById('log-note').value.trim();
+  if (!amount) { goStep(1); showToast('Enter how much you spent'); return; }
+  if (!catId) { goStep(3); showToast('Pick a category'); return; }
+  const date = logDraftDate();
+  state.transactions.push({ id: 't' + Date.now(), catId, amount, note, date: date.toISOString() });
+  let favMsg = '';
+  if (logFav) {
+    const dup = state.quickAdds.some(q => q.catId === catId && q.amount === amount && (q.note || '') === note);
+    if (!dup) { state.quickAdds.push({ id: 'q' + Date.now(), catId, amount, note }); favMsg = ' · saved to favorites ⭐'; }
+  }
+  document.activeElement && document.activeElement.blur();
+  save();
+  resetLog();
   view = periodOf(date);
-  histFilter = 'all';
+  histFilter = 'all'; histSearch = ''; document.getElementById('hist-search').value = '';
   renderAll();
-  showToast('Expense added ✓');
+  showToast('Expense added ✓' + favMsg);
   switchTabById('history');
 }
 
-function saveQuickAdd() {
-  const catId = document.getElementById('log-cat').value;
-  const amount = parseFloat(document.getElementById('log-amount').value);
-  const note = document.getElementById('log-note').value.trim();
-  if (!catId) { showToast('Pick a category'); return; }
-  if (!amount || amount <= 0) { showToast('Enter an amount first'); return; }
-  state.quickAdds.push({ id: 'q' + Date.now(), catId, amount, note });
+// ── Split expense ──────────────────────────────────────────────────────────
+// ctx: { total, date (Date), note, catId, txId (when splitting an existing expense) }
+let splitCtx = null;
+let splitRows = [];
+let splitAuto = true; // first row takes whatever the other rows don't
+const cents = v => Math.round(num(v) * 100);
+
+function openSplit(ctx) {
+  splitCtx = ctx;
+  splitAuto = true;
+  splitRows = [{ catId: ctx.catId || activeCats()[0].id, amt: '' }, { catId: '', amt: '' }];
+  // Start with the whole amount on the first row; the new row takes whatever is moved off it
+  splitRows[0].amt = (ctx.total).toFixed(2);
+  document.getElementById('split-title').textContent = `Split ${fmt(ctx.total)}`;
+  renderSplitRows();
+  openModal('modal-split');
+}
+function splitCatOptions(selected) {
+  return `<option value="" disabled${selected ? '' : ' selected'}>Pick a category</option>` + catOptions(selected, selected);
+}
+function renderSplitRows() {
+  document.getElementById('split-rows').innerHTML = splitRows.map((r, i) => `
+    <div class="split-row">
+      <select onchange="splitRows[${i}].catId=this.value; updateSplitStatus()">${splitCatOptions(r.catId)}</select>
+      <div class="amount-row"><span class="currency">$</span>
+        <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${esc(r.amt)}"
+          oninput="splitInput(${i}, this.value)" onfocus="this.select()"></div>
+      <button class="split-del" onclick="removeSplitRow(${i})" ${splitRows.length <= 2 ? 'disabled' : ''} aria-label="Remove">×</button>
+    </div>`).join('');
+  updateSplitStatus();
+}
+function splitInput(i, v) {
+  splitRows[i].amt = v;
+  if (i === 0) splitAuto = false;
+  else if (splitAuto) {
+    const rest = cents(splitCtx.total) - sum(splitRows.slice(1), r => cents(r.amt));
+    splitRows[0].amt = (Math.max(rest, 0) / 100).toFixed(2);
+    document.querySelector('#split-rows .split-row input').value = splitRows[0].amt;
+  }
+  updateSplitStatus();
+}
+function rebalanceSplit() {
+  if (!splitAuto) return;
+  const rest = cents(splitCtx.total) - sum(splitRows.slice(1), r => cents(r.amt));
+  splitRows[0].amt = (Math.max(rest, 0) / 100).toFixed(2);
+}
+function addSplitRow() {
+  const left = cents(splitCtx.total) - sum(splitRows, r => cents(r.amt));
+  splitRows.push({ catId: '', amt: !splitAuto && left > 0 ? (left / 100).toFixed(2) : '' });
+  renderSplitRows();
+}
+function removeSplitRow(i) {
+  if (splitRows.length <= 2) return;
+  splitRows.splice(i, 1);
+  if (i === 0) splitAuto = false;
+  rebalanceSplit();
+  renderSplitRows();
+}
+function splitProblem() {
+  const left = cents(splitCtx.total) - sum(splitRows, r => cents(r.amt));
+  const filled = splitRows.filter(r => cents(r.amt) > 0);
+  if (splitRows.some(r => cents(r.amt) > 0 && !r.catId)) return 'Pick a category for each part';
+  if (left > 0) return `${fmt(left / 100)} left to assign`;
+  if (left < 0) return `${fmt(-left / 100)} too much`;
+  if (filled.length < 2) return 'Put an amount in at least 2 categories';
+  return null;
+}
+function updateSplitStatus() {
+  const assigned = sum(splitRows, r => cents(r.amt)) / 100;
+  const problem = splitProblem();
+  const el = document.getElementById('split-status');
+  el.innerHTML = problem
+    ? `Assigned ${fmt(assigned)} of ${fmt(splitCtx.total)} · <span class="${/too much/.test(problem) ? 'c-red' : 'c-amber'}">${problem}</span>`
+    : `<span class="c-teal">✓ All ${fmt(splitCtx.total)} assigned</span>`;
+  document.getElementById('split-save').disabled = !!problem;
+}
+function saveSplit() {
+  if (splitProblem()) return;
+  const parts = splitRows.filter(r => cents(r.amt) > 0);
+  const ctx = splitCtx;
+  const base = Date.now();
+  let splitId = 's' + base;
+  const iso = ctx.date.toISOString();
+  if (ctx.txId) {
+    // Splitting an existing expense: it becomes the first part
+    const t = state.transactions.find(x => x.id === ctx.txId);
+    if (!t) return;
+    splitId = t.splitId || splitId;
+    Object.assign(t, { catId: parts[0].catId, amount: cents(parts[0].amt) / 100, note: ctx.note, date: iso, splitId });
+    parts.slice(1).forEach((r, i) => state.transactions.push({ id: `t${base}_${i + 1}`, catId: r.catId, amount: cents(r.amt) / 100, note: ctx.note, date: iso, splitId }));
+  } else {
+    parts.forEach((r, i) => state.transactions.push({ id: `t${base}_${i}`, catId: r.catId, amount: cents(r.amt) / 100, note: ctx.note, date: iso, splitId }));
+  }
   save();
-  renderLog();
-  showToast('Saved as Quick Add ✓');
+  closeModal('modal-split');
+  if (!ctx.txId) resetLog();
+  view = periodOf(ctx.date);
+  histFilter = 'all'; histSearch = ''; document.getElementById('hist-search').value = '';
+  renderAll();
+  showToast(`Split into ${parts.length} expenses ✓`);
+  switchTabById('history');
+}
+function splitFromLog() {
+  if (!logAmount()) { goStep(1); showToast('Enter how much you spent'); return; }
+  openSplit({ total: Math.round(logAmount() * 100) / 100, date: logDraftDate(), note: document.getElementById('log-note').value.trim(), catId: logCatId });
+}
+function splitFromTx() {
+  const t = state.transactions.find(x => x.id === editingTxId);
+  if (!t) return;
+  // Use what's in the edit form, in case it was just changed
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  if (!amount || amount <= 0) { showToast('Enter a valid amount'); return; }
+  const orig = new Date(t.date);
+  const dVal = document.getElementById('tx-date').value, tVal = document.getElementById('tx-time').value;
+  const date = (dVal === localDateStr(orig) && tVal === timeStr(orig)) ? orig : dateTimeFromInputs(dVal, tVal);
+  closeModal('modal-tx');
+  openSplit({ total: Math.round(amount * 100) / 100, date, note: document.getElementById('tx-note').value.trim(), catId: document.getElementById('tx-cat').value, txId: t.id });
 }
 
+// Typing on a computer keyboard also works on the amount screen
+document.addEventListener('keydown', e => {
+  if (logStep !== 1 || !document.getElementById('page-log').classList.contains('active')) return;
+  if (document.querySelector('.modal-overlay.open') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (/^[0-9]$/.test(e.key)) pressKey(e.key);
+  else if (e.key === '.' || e.key === ',') pressKey('.');
+  else if (e.key === 'Backspace') pressKey('del');
+  else if (e.key === 'Enter') logNext();
+  else return;
+  e.preventDefault();
+});
 function quickTap(id) {
   if (quickEditing) return;
   const q = state.quickAdds.find(x => x.id === id);
@@ -1137,10 +1542,36 @@ function toggleQuickEdit() {
 }
 
 // ── History ────────────────────────────────────────────────────────────────
+let histSearch = '';
+
+function txMatches(t, q) {
+  const c = catById(t.catId) || {};
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = [t.note, c.name, t.amount.toFixed(2), fmt(t.amount), String(t.amount),
+    new Date(t.date).toLocaleDateString('en-US', { month:'long', day:'numeric', weekday:'long' })].join(' ').toLowerCase();
+  return words.every(w => hay.includes(w.replace(/^\$/, '')));
+}
+function highlight(text, q) {
+  let out = esc(text);
+  q.split(/\s+/).filter(w => w.length > 0).forEach(w => {
+    const e = esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(`(${e})(?![^<]*>)`, 'gi'), '<mark>$1</mark>');
+  });
+  return out;
+}
+function clearSearch() {
+  histSearch = '';
+  document.getElementById('hist-search').value = '';
+  renderHistory();
+}
+
 function renderHistory() {
-  const txsMonth = monthTx();
+  const q = histSearch.trim();
+  const searching = q.length > 0;
+  // While searching, look through every period, not just the one in the header
+  const base = searching ? state.transactions : monthTx();
   const filterEl = document.getElementById('hist-filter');
-  const usedArchived = state.categories.filter(c => c.archived && txsMonth.some(t => t.catId === c.id));
+  const usedArchived = state.categories.filter(c => c.archived && base.some(t => t.catId === c.id));
   if (histFilter !== 'all' && !catById(histFilter)) histFilter = 'all';
   filterEl.innerHTML = `<option value="all">All categories</option>` + SECTIONS.map(sec => {
     const list = state.categories.filter(c => c.section === sec.id && (!c.archived || usedArchived.includes(c) || c.id === histFilter));
@@ -1148,27 +1579,34 @@ function renderHistory() {
     return `<optgroup label="${sec.label}">${list.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}${c.archived ? ' (deleted)' : ''}</option>`).join('')}</optgroup>`;
   }).join('');
   filterEl.value = histFilter;
+  document.getElementById('search-clear').style.display = searching ? 'block' : 'none';
 
-  const txs = txsMonth
+  const txs = base
     .filter(t => histFilter === 'all' || t.catId === histFilter)
+    .filter(t => !searching || txMatches(t, q))
     .sort((a, b) => new Date(b.date) - new Date(a.date));
 
   document.getElementById('hist-total').textContent = txs.length
-    ? `${txs.length} expense${txs.length > 1 ? 's' : ''} · ${fmt(sum(txs, t => t.amount))} · ${periodLabel(view.y, view.m)}`
+    ? `${txs.length} ${searching ? 'match' + (txs.length > 1 ? 'es' : '') : 'expense' + (txs.length > 1 ? 's' : '')} · ${fmt(sum(txs, t => t.amount))} · ${searching ? 'all periods' : periodLabel(view.y, view.m)}`
     : '';
 
   const list = document.getElementById('history-list');
   if (!txs.length) {
-    list.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>No expenses${histFilter !== 'all' ? ' in this category' : ''} in ${periodLabel(view.y, view.m)}.<br>Log an expense to get started.</p></div>`;
+    list.innerHTML = searching
+      ? `<div class="empty-state"><div class="icon">🔍</div><p>Nothing matches “${esc(q)}”${histFilter !== 'all' ? ' in this category' : ''}.</p></div>`
+      : `<div class="empty-state"><div class="icon">📋</div><p>No expenses${histFilter !== 'all' ? ' in this category' : ''} in ${periodLabel(view.y, view.m)}.<br>Log an expense to get started.</p></div>`;
     return;
   }
+  const thisYear = new Date().getFullYear();
   const groups = [];
   txs.forEach(t => {
-    const key = new Date(t.date).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    const d = new Date(t.date);
+    const key = d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year: d.getFullYear() !== thisYear ? 'numeric' : undefined });
     let g = groups.find(x => x.key === key);
     if (!g) { g = { key, items: [] }; groups.push(g); }
     g.items.push(t);
   });
+  const hl = s => searching ? highlight(s, q) : esc(s);
   list.innerHTML = groups.map(g =>
     `<div class="date-group">${g.key}</div>
      <div class="card">
@@ -1178,8 +1616,8 @@ function renderHistory() {
          return `<div class="tx-row" onclick="openTxModal('${t.id}')">
            <div class="tx-icon" style="background:${color}22;color:${color}">${esc(cat.emoji || '💰')}</div>
            <div class="tx-info">
-             <div class="tx-cat">${esc(cat.name || 'Unknown category')}</div>
-             ${t.note ? `<div class="tx-note">${esc(t.note)}</div>` : ''}
+             <div class="tx-cat"><span class="nm">${hl(cat.name || 'Unknown category')}</span>${t.splitId ? '<span class="split-tag">✂️ Split</span>' : ''}</div>
+             ${t.note ? `<div class="tx-note">${hl(t.note)}</div>` : ''}
              <div class="tx-date">${new Date(t.date).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' })}</div>
            </div>
            <div class="tx-amount">-${fmt(t.amount)}</div>
@@ -1191,6 +1629,7 @@ function renderHistory() {
 
 function goHistory(catId) {
   histFilter = catId;
+  histSearch = ''; document.getElementById('hist-search').value = '';
   renderHistory();
   switchTabById('history');
 }
@@ -1202,6 +1641,7 @@ function openTxModal(id) {
   document.getElementById('tx-cat').innerHTML = catOptions(t.catId, t.catId);
   document.getElementById('tx-amount').value = t.amount;
   document.getElementById('tx-date').value = localDateStr(new Date(t.date));
+  document.getElementById('tx-time').value = timeStr(new Date(t.date));
   document.getElementById('tx-note').value = t.note || '';
   openModal('modal-tx');
 }
@@ -1211,7 +1651,10 @@ function saveTx() {
   if (!t) return;
   const amount = parseFloat(document.getElementById('tx-amount').value);
   if (!amount || amount <= 0) { showToast('Enter a valid amount'); return; }
-  const date = dateFromInput(document.getElementById('tx-date').value, new Date(t.date));
+  const orig = new Date(t.date);
+  const dVal = document.getElementById('tx-date').value, tVal = document.getElementById('tx-time').value;
+  // Keep the exact original timestamp if neither the date nor the time was changed
+  const date = (dVal === localDateStr(orig) && tVal === timeStr(orig)) ? orig : dateTimeFromInputs(dVal, tVal);
   t.catId = document.getElementById('tx-cat').value;
   t.amount = amount;
   t.note = document.getElementById('tx-note').value.trim();
@@ -1510,14 +1953,14 @@ async function exportBackup() {
 function exportCSV() {
   if (!state.transactions.length) { showToast('No expenses to export yet'); return; }
   const cell = v => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const rows = [['Date', 'Time', 'Budget Period', 'Category', 'Section', 'Type', 'Amount', 'Note']];
+  const rows = [['Date', 'Time', 'Budget Period', 'Category', 'Section', 'Type', 'Amount', 'Note', 'Split']];
   [...state.transactions].sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(t => {
     const d = new Date(t.date);
     const c = catById(t.catId) || {};
     const sec = SECTIONS.find(s => s.id === c.section);
     const pp = periodOf(d);
     rows.push([localDateStr(d), d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' }), periodLabel(pp.y, pp.m), c.name || t.catId,
-      sec ? sec.label : '', TYPES[c.type] ? TYPES[c.type].label : '', t.amount.toFixed(2), t.note]);
+      sec ? sec.label : '', TYPES[c.type] ? TYPES[c.type].label : '', t.amount.toFixed(2), t.note, t.splitId ? 'Yes' : '']);
   });
   const csv = '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n');
   download(`budget-expenses-${todayStr()}.csv`, csv, 'text/csv');
@@ -1567,6 +2010,8 @@ function switchTab(name, el) {
   el.classList.add('active');
   document.getElementById('content').scrollTop = 0;
   if (name !== 'log' && quickEditing) { quickEditing = false; renderLog(); }
+  // Starting a fresh log: default the date and time to right now
+  if (name === 'log' && logStep === 1 && !logAmountStr) { resetLogTime(); renderLog(); }
 }
 function switchTabById(name) { switchTab(name, document.getElementById('tab-' + name)); }
 
